@@ -1,6 +1,9 @@
+import {makePrize,paintRecord} from './victory.js';
+import {sprinkleStars} from './sprinkles.js';
 // The card is painted once at print resolution. During the reveal only the tally
 // area changes. Saving always uses the fully painted card, even mid-animation.
-import {time} from './catalog.js';
+import {target} from './points.js';
+import {time} from './catalog.js?v=bintang4';
 
 const width = 1080, height = 1350;
 const gold = ['#fff9b0','#ffcf36','#fff497','#ffa221','#ffdc52'];
@@ -159,33 +162,47 @@ function paintCard(ctx,data,art,photo) {
   for(const [x,y,r] of [[52,56,29],[1028,521,35],[34,854,24],[991,1316,21]]) sparkle(ctx,x,y,r,'#fff');
 }
 
-function tally(ctx,data,number,progress,pop) {
-  const {stars,rounds,played}=data;
-  ctx.fillStyle='#fffdf7';ctx.fillRect(68,716,944,306);
-  const size=number>=1000?124:number>=100?146:176;
-  ctx.font='700 '+size+'px Fredoka, sans-serif';
-  const digits=ctx.measureText(String(number)).width;
-  const starX=(width-digits-321)/2-24;
-  star(ctx,starX,798,73+pop*7);
+// A fixed score column keeps the landing point still through 9 → 10 and 99 → 100.
+function scoreLayout(total){
+  const n=String(total).length;
+  const digits=[0,114,208,274,314][n] || 326;
+  const size=[0,176,176,146,124][n] || Math.min(108,486/n);
+  return {digits,size,x:(width-digits-405)/2,y:790};
+}
+
+function tally(ctx,base,layout,data,number,pop){
+  const {played,passed,maxCombo}=data;
+  const {x,y,digits,size}=layout;
+  // Restore the ribbon and empty paper under the growing star on every frame.
+  ctx.drawImage(base,48,660,984,364,48,660,984,364);
+
   ctx.save();
-  ctx.translate(starX+110+digits/2,800);
-  ctx.scale(1+pop*.075,1+pop*.075);
-  line(ctx,String(number),0,7,size,digits+4,'#d9c3ff',700);
-  line(ctx,String(number),0,0,size,digits+4,'#692ad7',700);
+  ctx.translate(x,y);
+  ctx.rotate(pop*.19);
+  star(ctx,0,0,67+pop*46);
   ctx.restore();
-  line(ctx,'Bintang',starX+digits+299,811,86,321,ink);
+  ctx.save();
+  ctx.translate(x+111+digits/2+13*pop,800);
+  ctx.scale(1+pop*.085,1+pop*.085);
+  line(ctx,String(number),0,7,size,digits,'#d9c3ff',700);
+  line(ctx,String(number),0,0,size,digits,'#692ad7',700);
+  ctx.restore();
+  line(ctx,'Bintang',x+digits+300+pop*6,811,86+pop*4,321,ink);
+
   const barWidth=806;
   panel(ctx,137,904,barWidth,35,18,'#e8e0f7');
   panel(ctx,137,904,barWidth,28,14,'#dfd5f0');
-  const fill=rounds ? Math.min(stars/rounds,1)*progress : 0;
+  const fill=Math.min(1,number/target);
   if (fill>0){
     const len=Math.max(20,fill*barWidth);
     panel(ctx,137,904,len,35,18,gradient(ctx,904,939,['#ffeb54','#ffbd0b','#ed850a']));
     panel(ctx,144,908,len-14,7,4,'#fff4ae');
     sparkle(ctx,131+len,918,16,'#fff');
   }
-  const details=played == null ? '' : '   •   '+time(played)+' bermain';
-  line(ctx,number+' dari '+rounds+' ronde'+details,540,985,41,919,'#645583',850,'Nunito');
+  const status=passed==null?'Arsip':passed && number>=target?'Tuntas!':'Target '+target+' ★';
+  const combo=maxCombo?'Kombo '+maxCombo+(maxCombo>=3?' ×2':''):data.mode==='basic'?'Tanpa kamera':'';
+  const details=[status,combo,played==null?'':time(played)].filter(Boolean).join('   •   ');
+  line(ctx,details,540,985,42,919,'#645583',850,'Nunito');
 }
 
 // These pieces live outside the card so a screenshot of the card and an
@@ -216,26 +233,31 @@ function celebrate(layer) {
   layer.append(fragment);
 }
 
-function sendStars(layer,card,count,duration) {
-  const box=card.getBoundingClientRect();
-  const parent=layer.getBoundingClientRect();
-  const targetX=box.left-parent.left+box.width*.45;
-  const targetY=box.top-parent.top+box.height*.595;
-  for (let i=0; i<count; i++){
+// Impact, displayed total, and bounce use the same clock. Pool only visible stars.
+function shower(layer,card,layout,count,interval){
+  const flight=490;
+  const pool=Array.from({length:Math.min(count,Math.ceil(flight/interval)+1,50)},()=>{
     const dot=document.createElement('span');
-    dot.textContent='★';
-    layer.append(dot);
-    const side=i%2?1:-1;
-    const dx=side*Math.min(innerWidth*.47,box.width*(.54+.16*(i%3)));
-    const dy=-box.height*(.14+.11*(i%4));
-    const at=(x,y,r,s)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+r+'deg) scale('+s+')';
-    dot.animate([
-      {transform:at(targetX+dx,targetY+dy,side*80,.5),opacity:0},
-      {transform:at(targetX+dx*.78,targetY+dy-38,side*35,1.15),opacity:1,offset:.34},
-      {transform:at(targetX+dx*.24,targetY+dy*.37,-side*10,.85),opacity:1,offset:.82},
-      {transform:at(targetX,targetY,0,.22),opacity:0}
-    ],{duration:510,delay:(count===1?duration-510:95+i*(duration-580)/(count-1)),fill:'both',easing:'ease-in'});
-  }
+    dot.textContent='★';layer.append(dot);
+    return dot;
+  });
+  return (ms,landed,impact)=>{
+    const box=card.getBoundingClientRect(), parent=layer.getBoundingClientRect();
+    const x=box.left-parent.left+box.width*layout.x/width;
+    const y=box.top-parent.top+box.height*layout.y/height;
+    if(impact) sprinkleStars(layer,x,y,67*box.width/width,landed,landed===count?245:interval);
+    pool.forEach((dot,j)=>{
+      const i=landed+j;
+      const p=1-(650+i*interval-ms)/flight;
+      dot.hidden=i>=count || p<0;
+      if(dot.hidden) return;
+      const side=i%2?1:-1;
+      const dx=side*box.width*(.54+.12*(i%3))*(1-p*p);
+      const dy=-box.height*(.19+.09*(i%4))*(1-p)-box.height*.11*Math.sin(Math.PI*p);
+      dot.style.opacity=String(Math.min(1,p*6));
+      dot.style.transform='translate('+(x+dx)+'px,'+(y+dy)+'px) translate(-50%,-50%) rotate('+(side*110*(1-p))+'deg) scale('+(.48+.72*Math.sin(Math.PI*p))+')';
+    });
+  };
 }
 
 export function showCard(data,effects,saveImage) {
@@ -245,79 +267,129 @@ export function showCard(data,effects,saveImage) {
   const save=document.getElementById('png');
   const replay=document.getElementById('reveal');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const {stars,song,name,rounds,played}=data;
+  const {stars,song,name,played}=data;
   const cover=song.cover==null?'party':song.cover<4?'covers':'dance';
+  const layout=scoreLayout(stars);
+  const base=document.createElement('canvas');
+  base.width=width;base.height=height;
   const final=document.createElement('canvas');
   final.width=canvas.width=width;
   final.height=canvas.height=height;
   const finalCtx=final.getContext('2d');
-  const duration=stars ? Math.min(2370,1210+100*stars) : 550;
-  let raf=0, disposed=false;
+  const heading=document.getElementById('dialogTitle');
+  const ordinary=heading.textContent;
+  const special=data.previousBest>0 && stars>data.previousBest;
+  const prize=special?makePrize():null;
+  const interval=Math.min(245,7600/Math.max(1,stars-1));
+  const countEnd=stars?1180+(stars-1)*interval:550;
+  let raf=0,disposed=false;
   const canAnimate=()=>!reduced.matches && typeof canvas.animate==='function';
   function stop(){
+    effects?.cancelSounds();
     cancelAnimationFrame(raf);
     raf=0;
     canvas.getAnimations?.().forEach(a=>a.cancel());
+    heading.getAnimations?.().forEach(a=>a.cancel());
     layer.replaceChildren();
   }
-  function complete(cheer){
+  function title(won,animate=false){
+    heading.classList.toggle('recordTitle',won);
+    heading.textContent=won?'Rekor Baru!':ordinary;
+    if(won && animate){
+      heading.animate([
+        {transform:'scale(.46) rotate(-6deg)',opacity:.3},
+        {transform:'scale(1.16) rotate(2deg)',opacity:1,offset:.42},
+        {transform:'scale(.96)',offset:.76},
+        {transform:'none'}
+      ],{duration:550,easing:'ease-out'});
+    }
+  }
+  function complete(){
     cancelAnimationFrame(raf);
     raf=0;
     ctx.clearRect(0,0,width,height);
     ctx.drawImage(final,0,0);
     canvas.dataset.shown=stars;
+    title(special);
     replay.dataset.playing='false';
     replay.setAttribute('aria-label','Ulangi animasi skor');
     replay.title='Ulangi animasi skor';
-    layer.replaceChildren();
-    if(cheer && stars){
-      celebrate(layer);
-      effects?.triggerRoar('mega');
-    }
   }
   function play(){
     stop();
+    title(false);
     replay.hidden=!canAnimate();
-    if(!canAnimate()) {complete(false);return;}
+    if(!canAnimate()){
+      complete();
+      if(stars) effects?.playCue(special?'Rekor':'Tuntas');
+      return;
+    }
     replay.dataset.playing='true';
     replay.setAttribute('aria-label','Lewati animasi skor');
     replay.title='Lewati animasi skor';
     canvas.dataset.shown=0;
     ctx.clearRect(0,0,width,height);
-    ctx.drawImage(final,0,0);
-    tally(ctx,data,0,0,0);
-    sendStars(layer,canvas,Math.min(9,stars),duration);
+    ctx.drawImage(base,0,0);
+    tally(ctx,base,layout,data,0,0);
+    const fly=shower(layer,canvas,layout,stars,interval);
     canvas.animate([
       {transform:'translateY(24px) scale(.84) rotate(-6deg)',opacity:.3},
       {transform:'translateY(-3px) scale(1.035) rotate(1.6deg)',opacity:1,offset:.68},
       {transform:'none',opacity:1}
     ],{duration:490,easing:'ease-out'});
-    const start=performance.now();
-    let previous=-1,lastChange=0;
+    let lastFrame=performance.now(),elapsed=0,previous=0;
+    const maxStep=Math.min(120,Math.max(40,interval*.8));
     function frame(now){
       if(disposed) return;
-      const elapsed=now-start;
-      const t=Math.max(0,Math.min(1,(elapsed-300)/(duration-300)));
-      const progress=1-Math.pow(1-t,1.4);
-      const value=Math.min(stars,Math.floor(progress*stars+.12));
-      if (previous!==value) {
+      elapsed+=Math.min(maxStep,Math.max(0,now-lastFrame));
+      lastFrame=now;
+      const value=Math.min(stars,Math.max(0,1+Math.floor((elapsed-650)/interval)));
+      const impact=value>0 && value!==previous;
+      fly(elapsed,value,impact);
+      if(impact){
         canvas.dataset.shown=value;
-        previous=value;lastChange=now;
+        effects?.playStars(value,1,interval);
+        if(special && previous<=data.previousBest && value>data.previousBest) title(true,true);
+        previous=value;
       }
-      const pulse=value ? Math.sin(Math.PI*Math.min(1,(now-lastChange)/170)) : 0;
-      tally(ctx,data,value,progress,pulse);
-      if(t<1) raf=requestAnimationFrame(frame);
-      else complete(true);
+      const age=elapsed-(650+(value-1)*interval);
+      const phase=Math.min(1,Math.max(0,age/Math.min(235,value===stars?235:interval)));
+      const strength=value===stars?1:Math.min(1,interval/110);
+      const pulse=value?strength*(1-phase)**2*(1+.31*Math.sin(phase*Math.PI*3)):0;
+      tally(ctx,base,layout,data,value,pulse);
+      if(elapsed<countEnd){raf=requestAnimationFrame(frame);return;}
+      layer.replaceChildren();
+      if(!stars){complete();return;}
+      effects?.playCue(special?'Rekor':'Tuntas');
+      if(!special){complete();celebrate(layer);return;}
+      // Match the cup and the second confetti burst to the record fanfare.
+      const start=now;
+      let burst=false;
+      function victoryFrame(t){
+        if(disposed) return;
+        const ms=t-start;
+        if(ms>=2330){complete();return;}
+        ctx.drawImage(base,0,0,width,658,0,0,width,658);
+        paintRecord(ctx,prize,data.previousBest,stars,ms);
+        if(!burst && ms>=820){
+          burst=true;
+          celebrate(layer);
+          canvas.animate([{transform:'scale(1)'},{transform:'scale(1.035)',offset:.26},{transform:'none'}],{duration:390});
+        }
+        raf=requestAnimationFrame(victoryFrame);
+      }
+      victoryFrame(now);
     }
     raf=requestAnimationFrame(frame);
   }
+
   canvas.setAttribute('aria-label',[
-    'Kartu Bintang',name,stars+' bintang dari '+rounds+' ronde',
+    'Kartu Bintang',name,stars+' bintang',special?'Rekor baru, sebelumnya '+data.previousBest+' bintang':'',data.passed?'Lagu tuntas':'Target '+target+' bintang',data.maxCombo?'Kombo '+data.maxCombo:'',
     played==null?'':time(played)+' bermain',song.title,song.channel
   ].filter(Boolean).join(', '));
-  replay.onclick=()=>{if(raf){stop();complete(false);}else play();};
+  replay.onclick=()=>{if(raf){stop();complete();}else play();};
   save.onclick=()=>saveImage(final.toDataURL('image/png'),'Kartu-Bintang-BillBotKids.png');
-  const motionChange=()=>{if(reduced.matches){stop();complete(false);} replay.hidden=!canAnimate();};
+  const motionChange=()=>{if(reduced.matches){stop();complete();} replay.hidden=!canAnimate();};
   reduced.addEventListener?.('change',motionChange);
   Promise.all([
     imageFrom('./assets/'+cover+'.webp'),
@@ -325,17 +397,19 @@ export function showCard(data,effects,saveImage) {
     document.fonts.ready
   ]).then(([art,photo])=>{
     if(disposed) return;
-    paintCard(finalCtx,data,art,photo);
-    tally(finalCtx,data,stars,1,0);
+    paintCard(base.getContext('2d'),data,art,photo);
+    finalCtx.drawImage(base,0,0);
+    tally(finalCtx,base,layout,data,stars,0);
+    if(special) paintRecord(finalCtx,prize,data.previousBest,stars);
     save.disabled=false;
     canvas.removeAttribute('aria-busy');
     play();
   });
   return ()=>{
     disposed=true;
+    heading.classList.remove('recordTitle');
     stop();
     reduced.removeEventListener?.('change',motionChange);
-    effects?.stop();
-    effects?.ctx?.close().catch(()=>{});
+    effects?.dispose();
   };
 }

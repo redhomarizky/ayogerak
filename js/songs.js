@@ -1,3 +1,106 @@
+// Times are seconds on each final BillBotKids video, including opening logos.
+// The next entry ends the previous instruction.
+const street = [
+  [0,'rest','Siap jalan?','Dengarkan Billy dulu.'],
+  [11.18,'dance','Bersiap!','Tiga, dua, satu…'],
+  [15.6,'walk','Jalan di tempat!','Ayun lengan seperti di trotoar.'],
+  [20.86,'walk','Gandeng tangan!','Sambil melangkah di tempat.'],
+  [25.01,'dance','Klik, klik!','Pura-pura pasang sabuk.'],
+  [28.67,'jump','Pakai helm!','Tangan ke kepala, lalu turun.'],
+  [33.21,'walk','Jalan pelan!','Langkah kecil di tempat.'],
+  [41.71,'dance','Hati-hati!','Goyang sambil bersiap.'],
+  [45.26,'freeze','Stop!','Diam di tempat.'],
+  [50.03,'look','Lihat kiri!','Tengok pelan.'],
+  [52.1,'look','Lihat kanan!','Tengok pelan.'],
+  [54.15,'look','Kiri lagi!','Sudah aman?'],
+  [58.4,'dance','Hati-hati!','Ayun tangan pelan.'],
+  [62.59,'walk','Menyeberang!','Jalan di tempat bersama Billy.'],
+  [66.8,'chant','Tin, tin!','Pura-pura tekan klakson.'],
+  [70.89,'walk','Mundur sedikit!','Tarik kaki ke belakang di tempat.'],
+  [75.04,'dance','Garis putih!','Tunjuk zebra cross.'],
+  [79.24,'walk','Satu per satu!','Langkahkan kaki perlahan.'],
+  [83.45,'dance','Lihat warnanya!','Goyang pelan, siap berhenti.'],
+  [87.76,'freeze','Merah, stop!','Diam seperti patung.'],
+  [91.65,'dance','Kuning, siap!','Tekuk lutut sedikit.'],
+  [95.92,'walk','Hijau, jalan!','Percepat langkah di tempat.'],
+  [101.74,'freeze','Merah, stop!','Tahan sebentar.'],
+  [103.42,'dance','Kuning, siap!','Tekuk lutut sedikit.'],
+  [104.79,'walk','Hijau, jalan!','Ayo jalan di tempat!'],
+  [108.49,'dance','Hati-hati!','Siap berhenti.'],
+  [112.04,'freeze','Stop!','Jangan bergerak dulu.'],
+  [116.81,'look','Lihat kiri!','Tengok pelan.'],
+  [118.88,'look','Lihat kanan!','Tengok pelan.'],
+  [120.93,'look','Kiri lagi!','Sudah aman?'],
+  [125.18,'dance','Hati-hati!','Ayun lengan pelan.'],
+  [129.37,'walk','Menyeberang!','Langkah kecil di tempat.'],
+  [134.41,'clap','Tepuk tangan!','Hebat sekali!'],
+  [139.88,'wave','Dadah!','Lambaikan tangan.']
+];
+
+const statue = [
+  [0,'dance','Ayo pemanasan!'],[5.55,'turn'],[7.7,'wave','Sapa Billy!'],[11.4,'dance','Ayun lengan!'],
+  [13.2,'jump'],[15.22,'dance'],[18.2,'wave','Geser kanan kiri!'],[22.7,'dance'],[25.45,'step'],
+  [30.4,'dance'],[32.82,'turn'],[36.9,'dance','Goyang bahu!'],[40.9,'jump','Angkat tangan!'],[43.8,'dance','Siap berhenti!'],
+  [45.475,'freeze'],[47.475,'jump'],[50.9,'step'],[55.5,'jump'],[58.5,'turn'],[62.5,'jump'],
+  [66.2,'dance','Goyang pinggul!'],[70.4,'dance'],[74.3,'wave','Ayun lengan!'],
+  [79.101,'freeze'],[81.101,'wave','Kanan dan kiri!'],[86,'dance'],[91.3,'step'],[96.3,'dance'],
+  [98.7,'turn'],[102.7,'dance','Goyang bahu!'],[106.8,'jump','Angkat tangan!'],[109.7,'dance','Siap berhenti!'],
+  [111.349,'freeze'],[113.349,'dance','Goyang cepat!'],[116.9,'jump'],[119.4,'turn'],
+  [120.849,'freeze'],[122.849,'dance','Goyang lagi!'],[126.1,'turn'],[128.65,'jump'],
+  [130.349,'freeze'],[132.349,'jump'],[139.6,'dance'],[142.58,'wave','Geser kanan kiri!'],
+  [147.2,'dance'],[149.85,'step'],[154.78,'dance'],[157.2,'turn'],[161.2,'dance','Goyang bahu!'],
+  [165.3,'jump','Angkat tangan!'],[168,'jump','Lompat kecil!'],[171.45,'step'],[175.94,'jump'],
+  [179,'turn'],[183,'jump'],[186.52,'dance','Goyang pinggul!'],[191,'dance'],[194.85,'wave','Ayun lengan!'],
+  [198.55,'jumbotron','Pose terakhir!']
+];
+
+// Production sheet, 126 bpm. Each letter starts on its own beat.
+const letters = [
+  [64,'jump','Angkat tangan!'],[72,'turn','Berputar!'],[80,'clap','Tepuk tangan!'],
+  [88,'dance','Dorong ke depan!'],[96,'dance','Goyang bahu!'],[100,'dance','Ikuti irama!'],
+  [104,'dance','Goyang pinggul!'],[112,'stomp','Hentakkan kaki!'],[120,'wave','Kanan dan kiri!'],
+  [128,'walk','Jalan di tempat!'],[136,'dance','Kepakkan sayap!'],[144,'jump','Lompat tinggi!'],
+  [152,'step','Maju dan mundur!'],[160,'dance','Ayo menari!'],[240,'wave','Oleng kanan kiri!'],
+  [248,'dance','Putar tangan!'],[256,'dance','Gaya lucu!'],[264,'dance','Rentangkan tangan!'],
+  [272,'dance','Senyum manis!','Senyum sambil goyang.'],[280,'jump','Tepuk di atas!','Tepuk di atas, lalu turunkan.'],
+  [288,'jump','Lompat lagi!'],[296,'dance','Dua jari!','Goyangkan dua jari.'],
+  [304,'dance','Goyang ke bawah!'],[312,'dance','Silangkan tangan!'],
+  [320,'jump','Lompat tinggi!'],[328,'wave','Zig-zag!']
+];
+const beat = n => 11.96+n*60/126;
+const abc = [
+  [0,'wave','Halo teman!'],[4,'dance','Pemanasan!'],[8,'dance','Siap hitung!'],
+  ...letters.map(([n,type,label,tip],i)=>[beat(n),type,String.fromCharCode(65+i)+' · '+label,tip]),
+  ...[0,176,344].flatMap(n=>[
+    [beat(n),'sing','A sampai G!'],[beat(n+6.6),'wave','Ayun lengan!'],
+    [beat(n+16),'sing','H sampai N!'],[beat(n+22.6),'walk','Langkah kecil!'],
+    [beat(n+32),'sing','O sampai U!'],[beat(n+38.6),'jump','Lompat kecil!'],
+    [beat(n+48),'sing','V sampai Z!'],[beat(n+54.6),'dance','Goyang bersama!']
+  ]),
+  [205.6,'clap','Kita berhasil!'],[210,'dance','Goyang pelan!'],[215,'wave','Dadah!']
+].sort((a,b)=>a[0]-b[0]);
+
+// Final edit, including the opening and end cards.
+const numbers = [
+  [0,'rest','Siap hitung?'],[3,'wave','Sapa Billy!'],[5,'walk'],[10,'walk','Lari di tempat!'],
+  [19.6,'jump','Tangan ke atas!'],[23,'wave','Miring kiri kanan!'],[26.85,'stomp'],[30.65,'dance','Rentangkan tangan!'],
+  [34,'jump','Buka dan rapat!','Angkat dan turunkan lengan dua kali.'],[38,'turn'],[42,'stomp'],
+  [46,'clap'],[50,'dance','Joget bebas!'],[57.75,'freeze'],[60,'walk'],
+  [64,'walk','Tebak angkanya!','Tetap jalan di tempat.'],[70,'chant','Setelah tiga?'],
+  [76,'chant','Empat!'],[78,'jump','Tos ke layar!','Tos dari tempatmu, lalu turunkan.'],
+  [81,'walk'],[84,'dance','Siap lompat?','Tekuk lutut perlahan.'],[88.55,'jump','Buka dan rapat!'],
+  [92.6,'turn'],[96,'stomp'],[100,'dance','Joget bebas!'],[104.5,'freeze'],[107,'walk'],
+  [111,'walk','Tebak lagi!','Jalan sambil mencari angka.'],[121,'chant','Antara 7 dan 9?'],
+  [127,'chant','Delapan!'],[130,'clap','Kamu jago!'],[134,'walk','Tebakan terakhir!'],
+  [140.8,'dance','Hitung jarimu!','Buka jari satu per satu.'],[146,'chant','Sepuluh!'],
+  [148.7,'jump','Buka dan rapat!'],[152.6,'turn'],[156,'stomp'],[160,'clap'],
+  [165,'dance','Siap lompat?','Tekuk lutut perlahan.'],[168,'jump','Lompat bintang!'],
+  [171,'dance','Joget bebas!'],[175.6,'jump','Tarik napas…','Angkat lengan perlahan.'],
+  [179.5,'dance','Buang napas…','Turunkan kedua lengan.'],[183,'clap'],[186,'wave','Sampai jumpa!'],
+  [189,'rest','Hebat sekali!','Sebentar lagi selesai.']
+];
+
+
 export const PRESET_CONCERTS = [
   {
     id: 'merah-stop-hijau-jalan',
@@ -10,22 +113,7 @@ export const PRESET_CONCERTS = [
     difficulty: 2,
     diffLabel: 'SERU!',
     durationHint: 144,
-    cues: [
-      { start: 11, end: 24, type: 'dance', badge: 'AYO JALAN!', headline: 'JALAN DI TROTOAR CERIA!', subtext: 'Ayo berdiri! Jalan di tempat & ayunkan tanganmu mengikuti lagu!' },
-      { start: 25, end: 33, type: 'wave', badge: 'KLIK! KLIK!', headline: 'PASANG SABUK & HELM!', subtext: 'Ayunkan tangan kiri-kanan seperti memasang sabuk pengaman & helm!' },
-      { start: 45, end: 50, type: 'freeze', badge: 'STOP! DIAM!', headline: 'BERHENTI DULU · JANGAN GERAK!', subtext: 'STOP! Diam seperti patung di depan kamera, jangan lari-larian!' },
-      { start: 50, end: 58, type: 'wave', badge: 'TENGOK KIRI-KANAN', headline: 'LIHAT KIRI! LIHAT KANAN!', subtext: 'Gerakkan kepala & tangan ke kiri lalu ke kanan untuk cek jalan aman!' },
-      { start: 62, end: 68, type: 'dance', badge: 'ZEBRA CROSS', headline: 'MENYEBERANG PELAN-PELAN!', subtext: 'Melangkah satu-satu dengan ceria di zebra cross!' },
-      { start: 75, end: 83, type: 'sing', badge: 'NYANYI BARENG', headline: 'CARI GARIS PUTIH ZEBRA CROSS!', subtext: 'Ikut bernyanyi bersama Billy tentang rambu di jalan!' },
-      { start: 87, end: 92, type: 'freeze', badge: 'LAMPU MERAH!', headline: 'MERAH · STOP DIAM PATUNG!', subtext: 'Lampu merah menyala! Jangan bergerak sedikit pun sampai hijau!' },
-      { start: 92, end: 96, type: 'wave', badge: 'LAMPU KUNING!', headline: 'KUNING · SIAP-SIAP!', subtext: 'Goyangkan badan pelan-pelan kiri-kanan, bersiap jalan!' },
-      { start: 96, end: 101, type: 'dance', badge: 'LAMPU HIJAU!', headline: 'HIJAU · AYO JALAN!', subtext: 'Lampu hijau menyala! Jalan & gerak aktif penuh semangat!' },
-      { start: 101, end: 104, type: 'freeze', badge: 'MERAH CEPAT!', headline: 'MERAH · STOP!!', subtext: 'Tantangan cepat! Langsung diam mematung sekarang!' },
-      { start: 105, end: 111, type: 'dance', badge: 'HIJAU CEPAT!', headline: 'HIJAU · JALAN! JALAN!', subtext: 'Gerak cepat melangkah ceria mengikuti irama!' },
-      { start: 112, end: 117, type: 'freeze', badge: 'STOP! BERHENTI!', headline: 'STOP DULU SEBELUM MENYEBERANG!', subtext: 'Diam mematung dulu ya sebelum melihat kiri dan kanan!' },
-      { start: 117, end: 125, type: 'wave', badge: 'TENGOK KIRI-KANAN', headline: 'LIHAT KIRI · KANAN · KIRI LAGI!', subtext: 'Ayunkan badan & tengok kiri-kanan pastikan sudah aman!' },
-      { start: 133, end: 141, type: 'jumbotron', badge: 'POSE POLISI CILIK', headline: 'HEBAT BANGET · SENYUM & DADAH!', subtext: 'Tahan pose terbaikmu untuk foto Kartu Bintang BillBot!' }
-    ]
+    timeline: street
   },
   {
     id: 'tarian-patung',
@@ -38,20 +126,7 @@ export const PRESET_CONCERTS = [
     difficulty: 3,
     diffLabel: 'TANTANGAN!',
     durationHint: 203,
-    cues: [
-      { start: 6, end: 22, type: 'dance', badge: 'MENARI BEBAS!', headline: 'AYO MENARI BERSAMA BILLY!', subtext: 'Gerakkan seluruh badan & tanganmu bebas mengikuti musik!' },
-      { start: 23, end: 31, type: 'freeze', badge: 'PATUNG! 🧊', headline: 'STOP! DIAM SEPERTI PATUNG!', subtext: 'Musik berhenti! Jangan bergerak sedikit pun di depan kamera!' },
-      { start: 33, end: 52, type: 'wave', badge: 'GOYANG ROBOT', headline: 'AYUN TANGAN KIRI & KANAN!', subtext: 'Goyangkan kedua tangan ke kiri dan kanan seperti robot lucu!' },
-      { start: 53, end: 62, type: 'freeze', badge: 'PATUNG! 🧊', headline: '1, 2, 3... JADI PATUNG!', subtext: 'Tahan pose lucumu! Diam total biar dapat bintang SUPER!' },
-      { start: 64, end: 84, type: 'jump', badge: 'LOMPAT CERIA!', headline: 'LOMPAT & ANGKAT TANGAN TINGGI!', subtext: 'Angkat kedua tangan ke atas kamera dan lompat bersama Si Per!' },
-      { start: 85, end: 94, type: 'freeze', badge: 'PATUNG TINGGI! 🧊', headline: 'BEKU! JANGAN GERAK!', subtext: 'Tahan badanmu diam seperti patung robot!' },
-      { start: 96, end: 105, type: 'jumbotron', badge: 'FOTO PATUNG LUCU', headline: 'POSE ROBOT PALING LUCU!', subtext: 'Senyum lebar & tahan pose terbaikmu dalam 3-2-1!' },
-      { start: 108, end: 128, type: 'dance', badge: 'TARI CEPAT!', headline: 'MENARI LEBIH SEMANGAT!', subtext: 'Gerak aktif ke mana saja bareng Billy dan teman-teman!' },
-      { start: 129, end: 138, type: 'freeze', badge: 'PATUNG SUPER! 🧊', headline: 'DIAM TOTAL SEKARANG!', subtext: 'Siapa yang paling bisa diam tanpa goyang?!' },
-      { start: 140, end: 162, type: 'jump', badge: 'PESTA ROBOT!', headline: 'LOMPAT & GOYANG BEBAS!', subtext: 'Tantangan terakhir! Lompat dan angkat tangan tinggi-tinggi!' },
-      { start: 163, end: 173, type: 'freeze', badge: 'PATUNG TERAKHIR!', headline: 'STOP! PATUNG JUARA!', subtext: 'Tahan diam terakhir untuk merebut gelar Juara Patung!' },
-      { start: 180, end: 190, type: 'jumbotron', badge: 'FOTO JUARA!', headline: 'POSE BINTANG BILLBOT!', subtext: 'Berikan senyum & lambaian terbaikmu untuk Kartu Bintang!' }
-    ]
+    timeline: statue
   },
   {
     id: 'lompat-hitung',
@@ -64,17 +139,7 @@ export const PRESET_CONCERTS = [
     difficulty: 3,
     diffLabel: 'AKTIF!',
     durationHint: 193,
-    cues: [
-      { start: 4, end: 16, type: 'dance', badge: 'PEMANASAN!', headline: 'LARI DI TEMPAT BERSAMA ANJING PINK!', subtext: 'Ayo pemanasan dulu! Lari-lari kecil di tempat sambil tersenyum!' },
-      { start: 16, end: 31, type: 'wave', badge: 'REL ANGKA 1–10', headline: 'ANGKAT TANGAN & GOYANG SAMPING!', subtext: 'Ayunkan tangan kiri & kanan sambil menghitung 1 sampai 10!' },
-      { start: 31, end: 53, type: 'jump', badge: 'LOMPAT HITUNG!', headline: 'LOMPAT TINGGI BERSAMA BILLY!', subtext: 'Angkat tangan ke atas & lompat gembira di setiap hitungan!' },
-      { start: 54, end: 74, type: 'chant', badge: 'KUIS ANGKA!', headline: '1, 2, 3... ANGKA BERAPA?! EMPAT!', subtext: 'Sebutkan "EMPAT!" dengan suara lantang ke mikrofon atau tepuk tangan!' },
-      { start: 77, end: 100, type: 'jump', badge: 'HITUNG MUNDUR!', headline: 'LANGKAH CEPAT & LOMPAT!', subtext: 'Bersiap... lalu lompat tinggi saat musik kembali ceria!' },
-      { start: 101, end: 125, type: 'chant', badge: 'KUIS ANGKA 2!', headline: '6, 7... ANGKA BERAPA?! DELAPAN!', subtext: 'Teriak "DELAPAN!" keras-keras untuk membuka balok misteri!' },
-      { start: 130, end: 145, type: 'jump', badge: 'SEPULUH JARI!', headline: 'ANGKAT 10 JARI TINGGI-TINGGI!', subtext: 'Rentangkan kedua tangan tinggi di atas kepala & hitung sampai SEPULUH!' },
-      { start: 146, end: 171, type: 'jump', badge: 'PESTA ANGKA!', headline: 'LOMPAT BERSAMA SEMUA ROBOT!', subtext: 'Semua angka melompat! Ayo lompat & gerak penuh energi!' },
-      { start: 175, end: 185, type: 'jumbotron', badge: 'POSE JUARA!', headline: 'TEPUK HEBAT & SENYUM CERIA!', subtext: 'Tahan pose tangan 10 jari atau peace sign untuk foto akhir!' }
-    ]
+    timeline: numbers
   },
   {
     id: 'lagu-abc',
@@ -87,17 +152,7 @@ export const PRESET_CONCERTS = [
     difficulty: 2,
     diffLabel: 'CERIA!',
     durationHint: 224,
-    cues: [
-      { start: 6, end: 22, type: 'dance', badge: 'AYO BERGERAK!', headline: 'SIAPKAN LANGKAH · PETUALANGAN ABC!', subtext: 'Ayo melangkah di tempat dan gerak ceria menyambut huruf A–Z!' },
-      { start: 24, end: 48, type: 'sing', badge: 'HURUF A–H', headline: 'NYANYI A, B, C, D, E, F, G, H!', subtext: 'Ikut bernyanyi huruf A sampai H dengan suara ceria!' },
-      { start: 52, end: 72, type: 'wave', badge: 'GOYANG ALFABET', headline: 'AYUN TANGAN IKUTI IRAMA!', subtext: 'Ayunkan kedua tangan kiri dan kanan bersama 4 robot BillBot!' },
-      { start: 76, end: 85, type: 'jumbotron', badge: 'POSE ALFABET!', headline: 'POSE HURUF FAVORITMU!', subtext: 'Buat pose paling lucu & ceria dalam hitungan 3-2-1!' },
-      { start: 90, end: 118, type: 'sing', badge: 'HURUF I–P', headline: 'NYANYI I, J, K, L, M, N, O, P!', subtext: 'Terus bernyanyi dan gerak semangat bersama Billy!' },
-      { start: 122, end: 146, type: 'jump', badge: 'LOMPAT SEMANGAT!', headline: 'LOMPAT TINGGI · HURUF Q–Z!', subtext: 'Angkat kedua tangan tinggi-tinggi & lompat menyambut Q sampai Z!' },
-      { start: 152, end: 178, type: 'chant', badge: 'SORAK A–Z!', headline: 'DARI A SAMPAI Z · KITA BISA!', subtext: 'Teriak "YES! KITA BISA!" dengan lantang & penuh semangat!' },
-      { start: 182, end: 204, type: 'wave', badge: 'MENARI BERSAMA', headline: 'GOYANG CERIA PENUTUP!', subtext: 'Ayunkan tangan kiri-kanan merayakan semua huruf A–Z!' },
-      { start: 208, end: 217, type: 'jumbotron', badge: 'FOTO BINTANG!', headline: 'JUARA ALFABET BILLBOT!', subtext: 'Senyum lebar untuk Kartu Bintang Ayo Gerak-mu!' }
-    ]
+    timeline: abc
   }
 ];
 

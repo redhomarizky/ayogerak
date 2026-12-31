@@ -1,4 +1,4 @@
-import {PRESET_CONCERTS, parseYouTubeVideoId} from './songs.js';
+import {PRESET_CONCERTS, parseYouTubeVideoId} from './songs.js?v=bintang4';
 
 export const references = [
   ['BillBot Kids Music', 'BillBotKids'], ['Danny Go!', 'DannyGo'],
@@ -66,10 +66,16 @@ export async function metadata(id) {
 }
 
 const moves = {
-  dance:['Ayo menari!', 'Goyangkan badan di tempat.'],
+  rest:['Siap?', 'Ikuti petunjuk di layar.'],
+  step:['Maju mundur!', 'Ayun kaki di tempat.'],
+  look:['Tengok pelan!', 'Ikuti arah di layar.'],
+  stomp:['Hentakkan kaki!', 'Bergantian di tempat.'],
+  turn:['Putar badan!', 'Boleh putar bahu saja.'],
+  clap:['Tepuk tangan!', 'Tepuk sambil bergoyang.'],
+  dance:['Ayo menari!', 'Ikuti gerakan Billy.'],
   walk:['Jalan di tempat!', 'Langkahkan kaki bergantian.'],
   wave:['Ayun tangan!', 'Ke kiri, lalu ke kanan.'],
-  jump:['Tangan ke atas!', 'Boleh sambil lompat kecil.'],
+  jump:['Lompat kecil!', 'Boleh angkat lalu turunkan tangan.'],
   freeze:['Jadi patung!', 'Tahan posenya.'],
   sing:['Ayo nyanyi!', 'Nyanyi sambil bergoyang.'],
   chant:['Jawab, yuk!', 'Boleh sambil bertepuk tangan.'],
@@ -86,27 +92,11 @@ export function plan(song, seconds) {
     const [label,tip] = moves[type];
     cues.push({start,end:Math.min(end,finish),type,label,tip,...custom});
   }
-  if (song.cues) {
-    let previous = 0;
-    for (const cue of song.cues) {
-      if (cue.start > previous) {
-        const last = cues.at(-1);
-        if (last && cue.start - previous < 3 && last.type !== 'freeze') {
-          last.end = Math.min(end, cue.start);
-        } else put(previous,cue.start,'dance', {label: previous ? 'Menari lagi!' : 'Pemanasan!'});
-      }
-      const kind = cue.type === 'dance' && song.id === stop.id ? 'walk' : cue.type;
-      let text;
-      if (cue.type === 'chant') text={tip:cue.headline.replaceAll('!','').toLowerCase()};
-      if (song.id === stop.id && cue.type === 'freeze') text={label:'Merah, berhenti!',tip:'Tahan seperti patung.'};
-      if (song.id === stop.id && cue.start === 50) text={label:'Tengok kanan kiri!',tip:'Ayunkan tangan perlahan.'};
-      if (song.id === stop.id && cue.start === 96) text={label:'Hijau, jalan!',tip:'Langkahkan kaki di tempat.'};
-      if (song.id === letters.id && cue.type === 'sing') text={tip:cue.start < 50?'A sampai H!':'I sampai P!'};
-      if (song.id === jump.id && cue.start === 130) text={label:'Sepuluh jari!',tip:'Angkat tangan tinggi-tinggi.'};
-      put(cue.start,cue.end,kind,text);
-      previous = cue.end;
-    }
-    put(previous,end,'dance',{label:'Hebat!',tip:'Goyang pelan sampai selesai.'});
+  if (song.timeline) {
+    song.timeline.forEach(([start,type,label,tip],index)=>{
+      const finish=song.timeline[index+1]?.[0] ?? end;
+      put(start,finish,type,{label:label || moves[type][0],tip:tip || moves[type][1]});
+    });
   } else {
     const sequence = {
       follow:['follow'],mix:['dance','wave','jump','freeze','dance','sing','jump','wave'],
@@ -123,14 +113,3 @@ export function plan(song, seconds) {
   }
   return cues;
 }
-
-export function matched(type, sensor) {
-  if(!sensor.hasCamera || !sensor.prevLuma || sensor.videoEl.readyState < 2) return false;
-  const m = sensor.metrics;
-  if(type === 'freeze' || type === 'jumbotron') return m.isFrozen;
-  if(type === 'jump') return m.isHandsUp;
-  if(type === 'wave' || type === 'calm') return m.isWaving || m.leftZoneEnergy > 18 || m.rightZoneEnergy > 18;
-  if(type === 'sing' || type === 'chant') return m.isSinging || m.motionEnergy >= 12;
-  return m.motionEnergy >= 12;
-}
-

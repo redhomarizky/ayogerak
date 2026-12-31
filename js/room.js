@@ -415,7 +415,7 @@ export class ConcertRoomManager {
       }
       case 'finish_concert': {
         this.inConcert = false;
-        this.cb.onFinishConcert?.();
+        this.cb.onFinishConcert?.(msg.ended===true);
         break;
       }
       default:
@@ -564,10 +564,10 @@ export class ConcertRoomManager {
     }
   }
 
-  broadcastFinish() {
+  broadcastFinish(ended=false) {
     this.inConcert = false;
     if (this.isHost()) {
-      this._broadcastToGuests({ type: 'finish_concert' });
+      this._broadcastToGuests({ type: 'finish_concert', ended });
     }
   }
 

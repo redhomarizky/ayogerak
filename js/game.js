@@ -1,9 +1,12 @@
-import {showCard} from './scorecard.js';
-import {icon, decorate, robot} from './icons.js';
-import {initial, levels, keyOf, time, routines, references, read, save, sanitize, parseList, metadata, plan, matched} from './catalog.js';
+import {sprinkleStars} from './sprinkles.js';
+import {Run, stages, target, nextStage} from './points.js';
+import {Ranking, modeName} from './ranking.js?v=bintang45';
+import {showCard} from './scorecard.js?v=bintang44';
+import {icon, decorate, robot} from './icons.js?v=bintang41';
+import {initial, keyOf, time, routines, references, read, save, sanitize, parseList, metadata, plan} from './catalog.js?v=bintang4';
 import {ConcertSensorEngine} from './sensors.js';
-import {ConcertRoomManager, sanitizeRoomCode} from './room.js';
-import {ConcertAuraEngine} from './crowd-aura.js';
+import {ConcertRoomManager, sanitizeRoomCode} from './room.js?v=bintang4';
+import {ConcertAuraEngine} from './crowd-aura.js?v=bintang44';
 import {openPlayer} from './player.js';
 
 const $ = id => document.getElementById(id);
@@ -15,10 +18,9 @@ const storeList = key => {
 };
 let own = storeList('songs').map(sanitize).filter(Boolean);
 const favorites = new Set(storeList('likes'));
-const records = read('records',{});
 const prefs = {sound:true, privacy:true, character:'billy', name:'Bintang', ...read('prefs', {})};
 let camera = false, mic = false;
-let total = Number(read('stars',0)) || 0;
+let total = 0;
 let channel = '', likedOnly = false, visible = [], publicSongs = [], session = null;
 let toastTimer, beforeClose = null;
 
@@ -28,12 +30,13 @@ function toast(message) {
   $('toast').hidden = false;
   toastTimer = setTimeout(()=>$('toast').hidden = true,3200);
 }
-function dialog(title, template) {
+function dialog(title, template, keepBoard=false) {
   beforeClose = null;
   $('dialogTitle').textContent = title;
   if(typeof template === 'string') $('content').innerHTML = template;
   else $('content').replaceChildren(template.content.cloneNode(true));
   decorate($('content'));
+  if(board.open && !keepBoard) board.close();
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
@@ -70,7 +73,101 @@ function artwork(node,song) {
   node.dataset.cover = n % 4;
   if(n >= 4) node.querySelector('.art').style.backgroundImage='url(./assets/dance.webp)';
 }
+const ranking=new Ranking(prefs.name, ()=>{
+  prefs.name=ranking.active.name;
+  render();
+});
+prefs.name=ranking.active.name;
+const legacyTotal=Number(read('stars',0)) || 0;
+
+function drawBoard(){
+  $('currentName').textContent=ranking.active.name;
+  $('profiles').title='Ganti pemain • '+ranking.active.name;
+  const sub=$('rankSubtitle');
+  if(sub) sub.textContent=ranking.statusText();
+  const selected=$('rankSong').value;
+  $('rankSong').replaceChildren(new Option('Total semua lagu',''),...songs().map(s=>new Option(s.title,keyOf(s))));
+  if(songs().some(s=>keyOf(s)===selected)) $('rankSong').value=selected;
+  for(const tab of $('modes').children) tab.setAttribute('aria-pressed',String(tab.dataset.mode===ranking.mode));
+  ranking.watchSong($('rankSong').value, ranking.mode);
+  const rows=ranking.rows($('rankSong').value);
+  $('noScores').hidden=!!rows.length;
+  $('ranks').replaceChildren(...rows.map((row,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML='<em></em><span></span><b>'+icon('star')+'</b>';
+    li.firstChild.textContent=String(i+1);
+    li.querySelector('span').textContent=row.name;
+    li.lastChild.append(String(row.score));
+    li.title=row.name+' • '+row.score+' bintang';
+    li.classList.toggle('mine',row.id===ranking.active.id);
+    return li;
+  }));
+}
+$('rankSong').onchange=drawBoard;
+for(const tab of $('modes').children){
+  tab.onclick=()=>{ranking.switchMode(tab.dataset.mode);render();};
+}
+const board=$('leader');
+$('scoreboard').onclick=()=>{
+  drawBoard();
+  board.showModal();
+  board.scrollTop=0;
+};
+$('closeBoard').onclick=()=>board.close();
+board.onclick=e=>{
+  if(e.target!==board) return;
+  const box=board.getBoundingClientRect();
+  if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) board.close();
+};
+function usePlayer(){
+  prefs.name=ranking.active.name;
+  save('prefs',prefs);room.updateProfile(profile());
+  render();
+}
+function playerPicker(){
+  return `<label for="playerId">Siapa yang bermain?</label>
+    <div id="choosePlayer"><select aria-label="Pilih pemain" id="playerId"></select><button id="newPlayer">+ Pemain</button></div>
+    <div id="addPlayer" hidden><input id="playerName" maxlength="18" placeholder="Nama panggilan" aria-label="Nama panggilan"><button class="btn primary" id="createPlayer">Tambah</button></div>`;
+}
+function bindPicker(){
+  const options=$('playerId');
+  for(const p of ranking.players) options.add(new Option(p.name,p.id));
+  options.value=ranking.active.id;
+  options.onchange=()=>{ranking.select(options.value);usePlayer();};
+  $('newPlayer').onclick=()=>{
+    $('addPlayer').hidden=!$('addPlayer').hidden;
+    $('playerName').focus();
+  };
+  $('createPlayer').onclick=()=>{
+    if(!$('playerName').value.trim()){ $('playerName').focus();return; }
+    ranking.add($('playerName').value);
+    options.add(new Option(ranking.active.name,ranking.active.id));
+    options.value=ranking.active.id;
+    $('addPlayer').hidden=true;
+    $('playerName').value='';
+    usePlayer();
+  };
+  $('playerName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('createPlayer').click();}};
+}
+$('profiles').onclick=()=>{
+  dialog('Pilih Pemain',`<div class="stack">${playerPicker()}${option('publicOptIn','trophy','Tampil di Papan Skor Global','Hanya nama panggilan & skor bintang. Kamera, suara, dan foto tetap di perangkat ini.',ranking.active.publicOptIn!==false)}<p class="hint">Gunakan nama panggilan (bukan nama asli/email). Nama yang sama otomatis mendapat nomor unik (#2, #3).</p>${button('done','Selesai','check')}</div>`,true);
+  bindPicker();
+  const syncOpt=()=>{ $('publicOptIn').checked=ranking.active.publicOptIn!==false; };
+  const prevChange=$('playerId').onchange;
+  $('playerId').onchange=()=>{ prevChange?.(); syncOpt(); };
+  $('publicOptIn').onchange=()=>ranking.setPublicOptIn(ranking.active.id,$('publicOptIn').checked);
+  $('done').onclick=dismiss;
+};
+window.addEventListener('storage',e=>{
+  if(e.key?.startsWith('ayo2.stats.') || e.key==='ayo2.players'){
+    ranking.players=read('players',ranking.players); render();
+  }
+});
+
 function render(){
+  drawBoard();
+  const stats=ranking.stats();
+  total=stats.move.total+stats.basic.total;
   $('total').textContent = total;
   $('stars').setAttribute('aria-label','Bintangku, '+total+' bintang');
   $('shelf').textContent = likedOnly ? 'Lagu Favorit' : 'Pilih Lagu';
@@ -106,14 +203,18 @@ function render(){
     const find = selector => card.querySelector(selector);
     decorate(card);
     artwork(card,song);
-    card.dataset.level=song.level;
+    const leader=ranking.top(id);
     find('strong').textContent=song.title;
     find('.author').textContent=song.channel;
-    const duration = records[id]?.duration || song.durationHint;
+    const duration = stats.move.best[id]?.duration || stats.basic.best[id]?.duration || ranking.old[id]?.duration || song.durationHint;
     find('.duration').textContent = duration ? time(duration) : song.file ? 'Lokal' : 'YouTube';
-    find('.difficulty span').textContent=levels[song.level];
+    const recordHint=leader?'Rekor '+modeName(ranking.mode)+' • '+leader.score+' bintang • '+leader.name:'Belum ada rekor '+modeName(ranking.mode);
+    find('.highscore b').textContent=leader?.score || 0;
+    find('.highscore span').textContent=leader?.name || '';
+    find('.highscore').title=recordHint;
+    find('.highscore').setAttribute('aria-label',recordHint);
     const pick=find('.pick');
-    pick.title=song.title;
+    pick.title=song.title+' • '+recordHint;
     pick.onclick=()=>prepare(song);
     const heart=find('.love');
     function sync(){
@@ -161,45 +262,56 @@ $('guide').onclick=()=>{
   dialog('Cara Main',`<div class="stack">
     <h3>1. Pilih lagu</h3><p>Cari lagu atau pilih channel. Tekan hati untuk menyimpannya di Favorit.</p>
     <h3>2. Ikuti gerakan</h3><p>Siapkan ruang kosong. Bergeraklah di tempat atau sambil duduk. Tiru Billy atau pemandu di video. Kalau terlewat, ikut lagi di gerakan berikutnya!</p>
-    <h3>3. Kumpulkan bintang</h3><p>Dengan kamera, gerakan yang terbaca mengisi bintang. Tanpa kamera, kamu atau pendamping bisa menekan “Sudah ikut!” tiap ronde. Tombol spasi juga bisa.</p>
+    <h3>3. Kumpulkan bintang</h3>
+    <p>Dengan kamera, bergerak setidaknya separuh dari 3 detik untuk +1 ★. Misi pendek mengikuti durasi geraknya. Saat diminta, satu ayunan kiri–kanan atau angkat–turun tangan juga bisa langsung memberi +1 ★. Saat nyanyi, suara boleh menggantikan gerak.</p>
+    <p>Diam saat diminta setelah bergerak memberi +2 ★. Tahan sampai 3 detik, atau lebih sebentar untuk jeda pendek. Tiga keberhasilan beruntun membuat hadiah ×2 sampai ada misi terlewat.</p>
+    <p>Tanpa kamera, tiap 10% video yang ditonton memberi +1 ★ hingga 10 ★. Tidak ada kombo. Masing-masing mode punya papan skor sendiri.</p>
+    <h3>4. Capai target</h3><p>Kejar 3 ★ di sepertiga lagu, 6 ★ di dua pertiga, lalu 10 ★ di akhir. Boleh mengejar yang tertinggal. Tonton sampai akhir untuk menuntaskan lagu. Terus bergerak untuk melampaui target!</p>
     ${button('ready','Siap Bermain!')}</div>`);
   $('ready').onclick=dismiss;
 };
 $('stars').onclick=()=>{
-  const best=songs().filter(s=>records[keyOf(s)]?.best).sort((a,b)=>records[keyOf(b)].best-records[keyOf(a)].best);
-  dialog('Bintangku',`<div class="stack"><div class="award"><img src="${logo}" alt="Billy"><strong>${total} bintang</strong><p>Terkumpul di browser ini</p></div><div id="best"></div>${button('ready','Pilih Lagu','music')}</div>`);
-  for(const s of best){
-    const record=records[keyOf(s)];
-    const row=document.createElement('button');
-    const title=document.createElement('span');
-    title.textContent=s.title;
-    const points=document.createElement('b');
-    points.textContent=record.best+' ★';
-    row.append(title,points);
-    row.setAttribute('aria-label','Lihat kartu '+s.title+', '+record.best+' bintang');
-    row.onclick=()=>{
-      dismiss();
-      const rounds=record.rounds ?? plan(s,record.duration || s.durationHint).length;
-      presentResult({song:s,stars:record.best,rounds:Math.max(record.best,rounds),
-        played:record.bestPlayed},'Skor terbaikmu!');
-    };
-    $('best').append(row);
+  const stats=ranking.stats();
+  const old=ranking.old;
+  dialog('Bintangku',`<div class="stack"><div class="award"><img src="${logo}" alt="Billy"><strong>${total} bintang</strong><p id="owner"></p></div><div id="best"></div>${button('ready','Pilih Lagu','music')}</div>`);
+  $('owner').textContent=prefs.name+' • di browser ini';
+  for(const [title,entries] of [['Kamera',stats.move.best],['Tanpa kamera',stats.basic.best],['Arsip perangkat • '+legacyTotal+' bintang',old]]){
+    const list=songs().filter(s=>entries[keyOf(s)]?.best).sort((a,b)=>entries[keyOf(b)].best-entries[keyOf(a)].best);
+    if(!list.length) continue;
+    const heading=document.createElement('h3');heading.textContent=title;
+    $('best').append(heading);
+    for(const song of list){
+      const record=entries[keyOf(song)];
+      const row=document.createElement('button');
+      const label=document.createElement('span');
+      label.textContent=song.title;
+      const points=document.createElement('b');
+      points.textContent=record.best+' ★';
+      row.append(label,points);
+      row.onclick=()=>{
+        dismiss();
+        presentResult({song,stars:record.best,played:record.bestPlayed,name:record.name || 'Pemain lama',
+          mode:record.mode,previousBest:record.previousBest,passed:record.passed,maxCombo:record.maxCombo},'Skor terbaikmu!');
+      };
+      $('best').append(row);
+    }
   }
   $('ready').onclick=dismiss;
 };
+
 $('settings').onclick=()=>{
   dialog('Pengaturan',`<div class="stack">
-    <label>Nama panggilan<input id="name" maxlength="18" placeholder="Bintang"></label>
+    ${playerPicker()}
     <label>Teman di kamera<select id="buddy"><option value="billy">Billy</option><option value="siper">Si Hijau</option><option value="roda">Si Ungu</option><option value="anjing">Si Puppy Pink</option></select></label>
-    ${option('sound','sound','Efek suara','Bunyi saat meraih bintang',prefs.sound)}
+    ${option('sound','sound','Efek suara','Nada ting naik setiap bintang bertambah',prefs.sound)}
     ${option('privacy','person','Mode siluet','Sembunyikan wajah di layar kamera',prefs.privacy)}
     ${button('save','Simpan','check')}
     <details><summary>Katalog untuk pengelola</summary><p class="hint">Unduh daftar tambahan dan ganti berkas katalog.json saat mengunggah situs. Video lokal dikecualikan.</p><button class="btn soft" id="export">Unduh katalog.json</button></details>
   </div>`);
-  $('name').value=prefs.name;
+  bindPicker();
   $('buddy').value=prefs.character;
   $('save').onclick=()=>{
-    Object.assign(prefs,{sound:$('sound').checked,privacy:$('privacy').checked,character:$('buddy').value,name:$('name').value.trim() || 'Bintang'});
+    Object.assign(prefs,{sound:$('sound').checked,privacy:$('privacy').checked,character:$('buddy').value});
     save('prefs',prefs);
     room.updateProfile(profile());
     dismiss();
@@ -346,8 +458,12 @@ const room = new ConcertRoomManager({
   onSquadUpdate(members) {
     $('multiscore').textContent=members.slice(0,8).map(m=>String(m.name).slice(0,18)+' '+(Number(m.points)||0)+' ★').join('  ·  ');
   },
-  onFinishConcert(){
-    if(session) finish();
+  onFinishConcert(ended){
+    if(session){
+      const nearEnd=ended && session.player?.ready && session.length && session.length-session.player.time<.7;
+      if(nearEnd) tick(true);
+      finish(true,Boolean(nearEnd));
+    }
     else if(joinPending) dismiss();
     roomPanel();
   }
@@ -360,7 +476,13 @@ $('friends').onclick=()=>{
   roomPanel();
   async function connect(host){
     if(room.status==='connecting') return;
-    prefs.name=$('nickname').value.trim() || 'Bintang';
+    const nick=$('nickname').value.trim() || prefs.name;
+    if(nick!==prefs.name){
+      const existing=ranking.players.find(p=>p.name===nick);
+      if(existing) ranking.select(existing.id); else ranking.add(nick);
+      usePlayer();
+      $('nickname').value=prefs.name;
+    }
     const code=$('code').value;
     $('host').disabled=$('join').querySelector('button').disabled=true;
     try {
@@ -394,7 +516,8 @@ function prepare(song, guest=false) {
   joinPending=guest;
   dialog(guest?'Ayo ikut bermain!':'Siap main?',`<div class="stack">
     <div id="selected" class="summary"><span class="art"></span><div><strong id="selection"></strong><p id="by"></p></div></div>
-    <p id="rules"></p>
+    ${playerPicker()}
+    <p id="rules"></p><p id="leaderHint" class="hint"></p>
     ${option('cam','camera','Kamera','Deteksi gerak di perangkat ini',camera)}
     <div id="camOptions" class="stack">
       ${option('mic','voice','Mikrofon','Untuk ronde nyanyi dan suara',mic)}
@@ -405,6 +528,7 @@ function prepare(song, guest=false) {
     <p id="deviceError" class="error" hidden role="alert"></p>
     ${button('start',room.isHost()?'Mulai Bersama':'Ayo Gerak!','play','sun')}
   </div>`);
+  bindPicker();
   const s=$('selected');
   artwork(s,song);
   $('selection').textContent=song.title;
@@ -413,20 +537,28 @@ function prepare(song, guest=false) {
     routines[song.routine]+' • Ikuti Billy di tempat. Boleh sambil duduk!';
   function showMode(){
     $('camOptions').hidden=!$('cam').checked;
-    $('modeHint').textContent=$('cam').checked?'Minta izin pendamping. Gambar dan suara kamera tidak dibagikan ke pemain lain.':'Tanpa kamera, tekan “Sudah ikut!” atau spasi setelah bergerak untuk meraih bintang.';
+    const cam=$('cam').checked;
+    const winner=ranking.top(keyOf(song),cam?'move':'basic');
+    $('leaderHint').textContent=(winner?'Rekor '+winner.score+' ★ · '+winner.name+'  •  ':'')+'Target 3 → 6 → 10 ★';
+    $('modeHint').textContent=cam?'Minta izin pendamping. Bergerak 3 detik +1 ★, jadi patung saat diminta +2 ★. Kombo 3 mulai ×2. Kamera dan suara tetap di sini.':'Setiap 10% video yang kamu tonton memberi 1 ★, maksimal 10 ★. Jeda dan bagian yang dilompati tidak dihitung.';
   }
   $('cam').onchange=showMode;
   showMode();
-  let pending=null;
-  beforeClose=()=>{pending?.stopDevices();joinPending=false;};
+  let pending=null, pendingAudio=null;
+  beforeClose=()=>{pending?.stopDevices();pendingAudio?.dispose();joinPending=false;};
   $('start').onclick=async()=>{
     const start=$('start');
+    if(!$('addPlayer').hidden && $('playerName').value.trim()) $('createPlayer').click();
     camera=$('cam').checked;
     mic=camera && $('mic').checked;
     const photo=camera && $('photo').checked;
     prefs.privacy=$('silhouette').checked;
     save('prefs',prefs);
     const engine=new ConcertSensorEngine();
+    // Unlock playback on the user's tap, before waiting for camera permission.
+    const effects=pendingAudio=new ConcertAuraEngine();
+    effects.setEnabled(prefs.sound);
+    if(prefs.sound) effects.ensureContext();
     if(camera){
       start.disabled=true;start.textContent='Menunggu izin…';
       pending=engine;
@@ -436,7 +568,7 @@ function prepare(song, guest=false) {
         engine.setPrivacyMode(prefs.privacy);
         engine.setSelectedCharacter(prefs.character);
       } catch {
-        engine.stopDevices();pending=null;
+        engine.stopDevices();pending=null;effects.dispose();pendingAudio=null;
         if(!s.isConnected) return;
         $('deviceError').textContent='Kamera atau mikrofon belum tersedia. Coba lagi atau lanjut tanpa kamera.';
         $('deviceError').hidden=false;
@@ -446,20 +578,20 @@ function prepare(song, guest=false) {
       }
     }
     if(guest && (!room.isGuest() || !room.inConcert)) {engine.stopDevices();dismiss();return;}
-    pending=null;dismiss();
+    pending=pendingAudio=null;dismiss();
     if(room.isHost()) room.broadcastStartConcert(song);
-    begin(song,engine,photo);
+    begin(song,engine,photo,effects);
   };
 }
 
-function begin(song,engine,capture){
+function begin(song,engine,capture,effects){
   $('lobby').hidden=true; $('arena').hidden=false;
   window.scrollTo(0,0);
-  const effects=new ConcertAuraEngine();
-  effects.setEnabled(prefs.sound);
-  if(prefs.sound) effects.start();
+  effects.start();
   $('multiscore').textContent='';
-  const state=session={song,engine,effects,capture,stars:0,claimed:new Set(),playing:false,played:0,clock:0,previous:null,hit:0,cues:[],photo:null};
+  const state=session={song,engine,effects,capture,run:new Run(engine.hasCamera),owner:{...ranking.active},playing:false,cues:[],photo:null};
+  $('markers').innerHTML=stages.map(s=>'<span style="left:'+s.at*100+'%" aria-label="Target '+s.goal+' bintang">'+icon('star')+s.goal+'</span>').join('');
+  progress(state,0,1);
   $('nowPlaying').textContent=song.title;
   $('score').textContent='0';
   $('elapsed').textContent='0:00';$('duration').textContent='–:–';
@@ -473,12 +605,13 @@ function begin(song,engine,capture){
     engine.setRenderTarget($('mirror'),'arena');
     for(const t of engine.stream.getVideoTracks()) t.onended=()=>{
       if(session!==state) return;
-      engine.stopDevices(); $('mirror').hidden=true;
-      toast('Kamera mati. Lanjutkan dengan tombol bintang.');
+      camera=mic=false;
+      state.disconnected=true;
+      finish();
     };
   }
   $('feedbackLabel').textContent='Siap bergerak!';
-  $('feedback').disabled=true;
+
   $('multiscore').hidden=!room.isActive();
   $('pause').disabled=true;
   $('playStatus').hidden=false;
@@ -493,21 +626,22 @@ function begin(song,engine,capture){
     },
     playing(playing){
       if(session!==state || state.error) return;
+      if(!playing && state.playing) tick();
       state.playing=playing;
       $('arena').classList.toggle('paused',!playing);
       $('pause').innerHTML=icon(playing?'pause':'play');
       $('pause').setAttribute('aria-label',playing?'Jeda':'Putar video');
-      if(!playing) $('feedback').disabled=true;
+      if(!playing && !state.error) tick();
       if(playing && $('endRound')) state.player.toggle(false);
     },
-    ended(){if(session===state) finish();},
+    ended(){if(session===state){tick(true);finish(true,true);}},
     error(message) {
       if(session!==state || state.error) return;
       state.error=true;
       if(room.isHost()) room.broadcastFinish();
       state.engine.stopDevices();state.effects.stop();
       $('mirror').hidden=true;
-      $('pause').disabled=$('feedback').disabled=true;
+      $('pause').disabled=true;
       state.player?.destroy();
       $('playStatus').hidden=false;
       $('playStatus').innerHTML=`<p></p><div class="row">${button('retry','Coba Lagi')}${button('change','Ganti Lagu','back','soft')}</div>`;
@@ -520,115 +654,199 @@ function begin(song,engine,capture){
   tick();
 }
 
-function award(){
-  const s=session;
-  if(!s?.playing || s.error || !s.current || s.claimed.has(s.current.start) || modal.open) return;
-  s.claimed.add(s.current.start);
-  $('score').textContent=String(++s.stars);
-  $('feedbackLabel').textContent='Hebat! +1 bintang';
-  $('feedback').disabled=true;
-  s.effects.triggerRoar('soft');
-  $('score').animate?.([{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:400});
+function landed(s,value,amount){
+  $('score').textContent=String(value);
+  s.effects.playStars(value,amount);
+  if(s.announced) return;
+  // Check the same song and mode as the board, including changes in other tabs.
+  const best=ranking.top(keyOf(s.song),s.run.camera?'move':'basic')?.score;
+  if(!best || value<=best) return;
+  s.announced=true;
+  s.effects.playCue('Salip',.1+(amount-1)*.09);
+  const tag=$('liveRecord');
+  tag.hidden=false;
+  tag.classList.add('won');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    tag.animate?.([
+      {transform:'translateY(12px) scale(.65)',opacity:.2},
+      {transform:'translateY(-5px) scale(1.07) rotate(-2deg)',opacity:1,offset:.48},
+      {transform:'none'}
+    ],{duration:470,easing:'ease-out'});
+  }
+  s.recordTimer=setTimeout(()=>{tag.hidden=true;tag.classList.remove('won');},2300);
 }
 
-function tick(){
+
+function reward(s,amount){
+  const value=s.run.stars;
+  s.message='+'+amount+'  '+(s.run.combo>=3?'Kombo ×2!':'Hebat!');
+  s.until=performance.now()+950;
+  const score=$('score'), star=$('points').querySelector('svg');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced.matches || !star.animate){
+    landed(s,value,amount);
+    return;
+  }
+  const origin=$('feedback').getBoundingClientRect();
+  const particle=document.createElement('div');
+  particle.className='earned';
+  particle.setAttribute('aria-hidden','true');
+  particle.innerHTML=icon('star')+'<span>+'+amount+'</span>';
+  $('arena').append(particle);
+  // Target the centre of the star itself, even when the score gains a digit.
+  const startX=origin.left+origin.width/2,startY=origin.top;
+  const end=star.getBoundingClientRect();
+  const at=(t,k,a)=>{
+    const x=startX+(end.left+end.width/2-startX)*t;
+    const y=startY+(end.top+end.height/2-startY)*t;
+    return 'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+k+') rotate('+a+'deg)';
+  };
+  const flyer=particle.animate([
+    {transform:at(0,.2,-22),opacity:0},
+    {transform:at(.12,1.48,9),opacity:1,offset:.28},
+    {transform:at(.26,1.17,-6),opacity:1,offset:.52},
+    {transform:at(1,.5,0),opacity:1}
+  ],{duration:660,easing:'ease-in-out'});
+  particle.lastChild.animate([{opacity:1,offset:.45},{opacity:0,offset:.76}],{duration:660,fill:'forwards'});
+  flyer.oncancel=()=>particle.remove();
+  flyer.onfinish=()=>{
+    particle.remove();
+    if(session!==s || value<=Number(score.textContent)) return;
+    landed(s,value,amount);
+    if(reduced.matches) return;
+    const hit=star.getBoundingClientRect();
+    sprinkleStars($('arena'),hit.left+hit.width/2,hit.top+hit.height/2,hit.width/2,value);
+    star.animate([
+      {transform:'scale(1.45)'},
+      {transform:'scale(2.05) rotate(14deg)',filter:'drop-shadow(0 0 4px #ffcf2c)',offset:.19},
+      {transform:'scale(.9) rotate(-8deg)',offset:.56},
+      {transform:'scale(1.16)',offset:.76},
+      {transform:'none'}
+    ],{duration:390,easing:'ease-out'});
+    score.animate([{transform:'translateX(4px) scale(1.24)'},{transform:'scale(.96)'},{transform:'none'}],{duration:310});
+  };
+}
+
+
+function progress(s,t,d,ended=false){
+  const r=s.run;
+  const ratio=Math.min(1,t/d);
+  $('elapsed').textContent=time(t);
+  $('position').style.width=100*ratio+'%';
+  $('combo').hidden=!r.camera;
+  $('combo').classList.toggle('hot',r.combo>=3);
+  $('combo').textContent='Kombo '+r.combo+(r.combo>=3?' ×2':'');
+  const next=nextStage(r.stars);
+  for(const [i,stage] of stages.entries()){
+    const marker=$('markers').children[i];
+    const reached=stage.at===1?ended:ratio>=stage.at;
+    const met=r.stars>=stage.goal;
+    marker.className=met?(reached?'hit':'ready'):reached?'late':'';
+  }
+  const need=next.goal-r.stars;
+  const label=need>0 ? (ratio>=next.at?'Kejar ':'Target ')+next.goal+' ★  ·  Kurang '+need+' lagi':
+    'Target tercapai!  ·  Terus sampai akhir';
+  if($('goal').textContent!==label) $('goal').textContent=label;
+}
+
+function tick(ended=false){
   const s=session;
-  if(!s || s.error || !s.player.ready) return;
-  const t=s.player.time, d=s.player.duration || s.song.durationHint || 180;
+  if(!s || s.error || !s.player?.ready) return;
+  const d=s.player.duration || s.song.durationHint || 180;
+  const t=ended?d:Math.max(0,Math.min(s.player.time,d));
   if(!Number.isFinite(t) || !Number.isFinite(d) || d<=0) return;
-  if(!s.cues.length || Math.abs(s.length-d)>0.5) {
+  if(!s.cues.length || Math.abs(s.length-d)>.5) {
     s.length=d;
     s.cues=plan(s.song,Math.min(d,86400));
     $('duration').textContent=time(d);
   }
   if(room.isHost()) room.broadcastClock(t,s.playing);
-  if(room.isActive()) room.broadcastScore({points:s.stars});
-  const elapsed=t-s.clock;
-  s.clock=t;
-  if(!s.playing || modal.open) {
-    $('feedbackLabel').textContent=s.played?'Dijeda':'Tekan putar di video';
+  const i=s.cues.findIndex(c=>c.start<=t && t<c.end);
+  const cue=s.cues[i] || (ended?s.cues.at(-1):null);
+  const engine=s.engine, r=s.run;
+  const canScore=(s.playing || ended) && !modal.open && !document.hidden;
+  const metrics=engine.hasCamera && engine.prevLuma && engine.videoEl?.readyState>=2 ? engine.metrics : null;
+  let amount=r.update(t,d,cue,metrics,canScore);
+  if(ended && !r.camera) amount+=r.basic(d,true);
+  if(amount && !ended) reward(s,amount);
+  progress(s,t,d,ended);
+  if(room.isActive()) room.broadcastScore({points:r.stars,combo:r.combo,maxCombo:r.maxCombo});
+  if(!canScore || !cue || ended){
+    $('feedbackLabel').textContent=r.played?'Dijeda':'Tekan putar di video';
     return;
   }
-  const delta=elapsed>0 && elapsed<0.7 ? elapsed : 0;
-  s.played+=delta;
-  $('elapsed').textContent=time(t);
-  $('position').style.width=Math.min(100,100*t/d)+'%';
-  const i=s.cues.findIndex(c=>c.start<=t && t<c.end);
-  const cue=s.cues[i];
-  if(!cue){s.current=null; $('feedback').disabled=true; return;}
   if(s.current!==cue){
-    s.current=cue;s.hit=0;
+    s.current=cue;
     $('cueBox').dataset.kind=cue.type;
     $('cue').textContent=cue.label;
-    s.engine.setActiveCueType(cue.type);
+    engine.setActiveCueType(cue.type);
   }
-  const remaining=cue.end-t;
-  const next=s.cues[i+1];
-  $('tip').textContent=remaining<2 && next && next.type!==cue.type ? 'Berikutnya • '+next.label : cue.tip;
+  const remaining=cue.end-t, next=s.cues[i+1];
+  $('tip').textContent=remaining<1.3 && cue.end-cue.start>3 && next && next.type!==cue.type ?
+    'Berikutnya • '+next.label : cue.tip;
   $('timer').style.width=100*remaining/(cue.end-cue.start)+'%';
-  const cam=s.engine.hasCamera;
-  const taken=s.claimed.has(cue.start);
-  $('feedback').disabled=taken || cam;
-  $('feedbackLabel').textContent=taken?'Hebat! +1 bintang':cam?'Ikuti gerakannya!':'Sudah ikut!';
-  if(cam && s.capture && (cue.type==='jumbotron' || (!s.photo && s.played>4))) {
+  const still=cue.type==='freeze'||cue.type==='jumbotron';
+  const hint=!r.camera?'Setiap 10% lagu +1':cue.type==='rest'?'Bersiap dulu!':
+    still?(r.holds.has(cue.start)?'Pose berhasil!':'Tahan pose • +2'):
+    cue.type==='jump'?'Naik & turun • +1':cue.type==='wave'?'Kiri & kanan • +1':
+    (cue.type==='sing'||cue.type==='chant') && engine.hasMic?'Suara / gerak • +1':
+    cue.end-cue.start<3?'Ikuti gerakan • +1':'Gerak 3 detik • +1';
+  const msg=performance.now()<s.until?s.message:hint;
+  if($('feedbackLabel').textContent!==msg) $('feedbackLabel').textContent=msg;
+  if(engine.hasCamera && s.capture && (cue.type==='jumbotron' || (!s.photo && r.played>4))) {
     if(!s.photo || (cue.type==='jumbotron' && !s.posePhoto && t-cue.start>1)){
-      s.photo=s.engine.capturePolaroid(s.song.title,time(t));
+      s.photo=engine.capturePolaroid(s.song.title,time(t));
       s.posePhoto=cue.type==='jumbotron';
     }
   }
-  if(!cam || taken || !delta) return;
-  if(s.engine.metrics.motionEnergy>12) s.moved=true;
-  const still=cue.type==='freeze'||cue.type==='jumbotron';
-  if(matched(cue.type,s.engine) && (!still || s.moved)) s.hit+=delta;
-  else if(still) s.hit=0;
-  if(s.hit>=Math.min(still?1.3:0.8,(cue.end-cue.start)*.35)) award();
 }
 
-function finish(showResults=true){
+function finish(showResults=true,ended=false){
   const s=session;
   if(!s) return;
   session=null;
   clearInterval(s.tick);
+  clearTimeout(s.recordTimer);
+  $('liveRecord').hidden=true;
+  $('liveRecord').classList.remove('won');
+  $('arena').querySelectorAll('.earned,.sprinkle').forEach(el=>el.remove());
   const duration=s.player.duration;
   s.player.destroy();
   s.engine.stopDevices();
   if(!showResults || s.error){
-    s.effects.stop();
-    s.effects.ctx?.close().catch(()=>{});
+    s.effects.dispose();
   }
   $('mirror').getContext('2d').clearRect(0,0,320,240);
-  if(room.isHost()) room.broadcastFinish();
+  if(room.isHost()) room.broadcastFinish(ended);
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   $('lobby').hidden=false;
   $('arena').hidden=true;
   if(modal.open) dismiss();
   roomPanel();
   if(!showResults || s.error) return;
-  const id=keyOf(s.song);
-  const previous=records[id]?.best || 0;
-  const rounds=Math.max(s.stars,s.cues.length || plan(s.song,duration || s.song.durationHint).length);
-  const record=s.stars>previous && !s.song.file;
-  total+=s.stars;
-  save('stars',total);
-  if(!s.song.file){
-    const entry=records[id] || {};
-    if(record || (s.stars===previous && entry.bestPlayed==null)){
-      entry.bestPlayed=s.played;
-      entry.rounds=rounds;
-    }
-    entry.best=Math.max(s.stars,previous);
-    entry.duration=duration || entry.duration;
-    records[id]=entry;
-    save('records',records);
-  }
+  const r=s.run;
+  const mode=r.camera?'move':'basic';
+  const passed=ended && r.stars>=target;
+  const result={song:s.song,stars:r.stars,played:r.played,maxCombo:r.maxCombo,passed,
+    name:s.owner.name,photo:s.photo,duration:duration || s.length,mode};
+  const {saved,record,previous}=ranking.record(s.owner,keyOf(s.song),mode,result);
+  if(saved && record) result.previousBest=previous;
   render();
-  const cheer=!s.stars?'Tetap semangat!':record && previous?'Rekor baru!':'Hebat sekali!';
-  presentResult({song:s.song,stars:s.stars,played:s.played,rounds,photo:s.photo},cheer,s.effects);
+  const cheer=s.disconnected?'Kamera terputus':!ended?'Bintang terkumpul!':!passed?'Kurang '+(target-r.stars)+' bintang!':'Lagu tuntas!';
+  presentResult(result,cheer,s.effects);
+  if(!saved) toast('Penyimpanan penuh. Unduh kartu untuk menyimpan skor.');
 }
 
+
 function presentResult(data,cheer,effects) {
+  if(!effects){
+    // A stored score can also be replayed without starting a new game.
+    effects=new ConcertAuraEngine();
+    effects.setEnabled(prefs.sound);
+    effects.start(false);
+  }
   dialog(cheer,$('scoreCard'));
-  beforeClose=showCard({...data,name:prefs.name},effects,download);
+  beforeClose=showCard(data,effects,download);
   if(room.isGuest()) $('again').querySelector('span').textContent='Ke Ruang';
   $('again').onclick=()=>{
     dismiss();
@@ -638,7 +856,6 @@ function presentResult(data,cheer,effects) {
   $('return').onclick=dismiss;
 }
 
-$('feedback').onclick=()=>{if(session && !session.engine.hasCamera) award();};
 $('pause').onclick=()=>{if(session) session.player.toggle(!session.playing);};
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();}
@@ -658,9 +875,7 @@ $('back').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!session || modal.open || e.repeat) return;
-  if(e.code==='Space' && !session.engine.hasCamera && !e.target.closest('button,video')){
-    e.preventDefault(); award();
-  }
+
   if(e.code==='Escape' && !document.fullscreenElement) $('back').click();
 });
 document.addEventListener('visibilitychange',()=>{
