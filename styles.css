@@ -5710,8 +5710,10 @@ body.kids-theme .studio-glass-card {
 body.kids-theme .studio-glass-card.prep-stage-card {
   display: flex !important;
   flex-direction: column !important;
+  flex: 0 0 auto !important;
   block-size: auto !important;
-  min-block-size: 0 !important;
+  min-block-size: fit-content !important;
+  max-block-size: none !important;
   overflow: visible !important;
 }
 
@@ -5923,18 +5925,22 @@ body.kids-theme .studio-foot-options {
   justify-content: center;
 }
 
-body.kids-theme .studio-fs-check {
+body.kids-theme .studio-fs-check,
+body.kids-theme .studio-fs-check span {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.24rem 0.78rem;
-  border-radius: 999px;
-  background: rgba(15, 40, 100, 0.28);
   color: #ffffff !important;
   font-family: "Nunito", sans-serif;
   font-weight: 800;
   font-size: 0.74rem;
   cursor: pointer;
+}
+
+body.kids-theme .studio-fs-check {
+  padding: 0.24rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(15, 40, 100, 0.34);
 }
 
 body.kids-theme .site-footer {
