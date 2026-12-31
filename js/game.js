@@ -7,7 +7,7 @@ import {
   getRankGrade,
   evaluateArmyTier
 } from './songs.js';
-import { ConcertSensorEngine } from './sensors.js';
+import { ConcertSensorEngine } from './sensors.js?v=studio2';
 import { ConcertRoomManager, sanitizeRoomCode } from './room.js';
 import { ConcertAuraEngine } from './crowd-aura.js';
 
