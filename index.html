@@ -9,7 +9,7 @@
   <link rel="icon" href="./assets/billbot.png">
   <link rel="preload" href="./assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/party.webp" as="image">
-  <link rel="stylesheet" href="./styles.css?v=gerak1">
+  <link rel="stylesheet" href="./styles.css?v=bintang2">
 </head>
 <body>
   <div id="lobby">
@@ -77,6 +77,26 @@
     <div class="modalHead"><h2 id="dialogTitle"></h2><button id="close" class="round" aria-label="Tutup"><i data-icon="x"></i></button></div>
     <div id="content"></div>
   </dialog>
+  <template id="scoreCard">
+    <div id="spray" aria-hidden="true"></div>
+    <canvas id="reward" role="img" width="1080" height="1350" aria-busy="true"></canvas>
+    <div class="prizeActions">
+      <button id="again" class="btn sun"><i data-icon="play"></i><span>Main Lagi</span></button>
+      <button id="png" class="btn glass" disabled>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+        </svg>
+        Simpan Kartu
+      </button>
+      <button id="return"><i data-icon="music"></i>Pilih Lagu</button>
+    </div>
+    <button id="reveal" class="round" aria-label="Lewati animasi skor" hidden>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path class="skip" d="m4 6 6 6-6 6m9-12 6 6-6 6"/>
+        <path class="repeat" d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>
+      </svg>
+    </button>
+  </template>
   <template id="addForm">
     <form id="newSong" class="stack">
       <div class="switch">
@@ -148,7 +168,7 @@
   </section>
   <video id="camera" playsinline muted hidden></video>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./js/game.js?v=gerak1"></script>
+  <script type="module" src="./js/game.js?v=bintang2"></script>
 </body>
 </html>
 

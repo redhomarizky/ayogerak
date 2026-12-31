@@ -1,3 +1,4 @@
+import {showCard} from './scorecard.js';
 import {icon, decorate, robot} from './icons.js';
 import {initial, levels, keyOf, time, routines, references, read, save, sanitize, parseList, metadata, plan, matched} from './catalog.js';
 import {ConcertSensorEngine} from './sensors.js';
@@ -167,9 +168,21 @@ $('guide').onclick=()=>{
 $('stars').onclick=()=>{
   const best=songs().filter(s=>records[keyOf(s)]?.best).sort((a,b)=>records[keyOf(b)].best-records[keyOf(a)].best);
   dialog('Bintangku',`<div class="stack"><div class="award"><img src="${logo}" alt="Billy"><strong>${total} bintang</strong><p>Terkumpul di browser ini</p></div><div id="best"></div>${button('ready','Pilih Lagu','music')}</div>`);
-  for(const s of best.slice(0,6)){
-    const row=document.createElement('p');
-    row.textContent=records[keyOf(s)].best+' ★  '+s.title;
+  for(const s of best){
+    const record=records[keyOf(s)];
+    const row=document.createElement('button');
+    const title=document.createElement('span');
+    title.textContent=s.title;
+    const points=document.createElement('b');
+    points.textContent=record.best+' ★';
+    row.append(title,points);
+    row.setAttribute('aria-label','Lihat kartu '+s.title+', '+record.best+' bintang');
+    row.onclick=()=>{
+      dismiss();
+      const rounds=record.rounds ?? plan(s,record.duration || s.durationHint).length;
+      presentResult({song:s,stars:record.best,rounds:Math.max(record.best,rounds),
+        played:record.bestPlayed},'Skor terbaikmu!');
+    };
     $('best').append(row);
   }
   $('ready').onclick=dismiss;
@@ -578,8 +591,11 @@ function finish(showResults=true){
   clearInterval(s.tick);
   const duration=s.player.duration;
   s.player.destroy();
-  s.engine.stopDevices();s.effects.stop();
-  if(s.effects.ctx) s.effects.ctx.close().catch(()=>{});
+  s.engine.stopDevices();
+  if(!showResults || s.error){
+    s.effects.stop();
+    s.effects.ctx?.close().catch(()=>{});
+  }
   $('mirror').getContext('2d').clearRect(0,0,320,240);
   if(room.isHost()) room.broadcastFinish();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -589,50 +605,37 @@ function finish(showResults=true){
   roomPanel();
   if(!showResults || s.error) return;
   const id=keyOf(s.song);
+  const previous=records[id]?.best || 0;
+  const rounds=Math.max(s.stars,s.cues.length || plan(s.song,duration || s.song.durationHint).length);
+  const record=s.stars>previous && !s.song.file;
   total+=s.stars;
   save('stars',total);
   if(!s.song.file){
-    records[id]={best:Math.max(s.stars,records[id]?.best||0),duration:duration||records[id]?.duration};
+    const entry=records[id] || {};
+    if(record || (s.stars===previous && entry.bestPlayed==null)){
+      entry.bestPlayed=s.played;
+      entry.rounds=rounds;
+    }
+    entry.best=Math.max(s.stars,previous);
+    entry.duration=duration || entry.duration;
+    records[id]=entry;
     save('records',records);
   }
   render();
-  dialog('Kartu Bintang',`<div class="stack">
-    <div class="award"><img id="portrait" alt="Kartu Bintang"><h3 id="cheer"></h3><strong>${s.stars} bintang</strong>
-    <p id="resultName"></p><p>${time(s.played)} bermain</p></div>
-    ${button('again',room.isGuest()?'Kembali ke Ruang':'Main Lagi')}
-    <div class="row">${button('return','Pilih Lagu','music','soft')}${button('png','Simpan','photo','soft')}</div>
-  </div>`);
-  $('portrait').src=s.photo || logo;
-  $('portrait').classList.toggle('photo',!!s.photo);
-  $('cheer').textContent=(s.stars?'Hebat, ':'Semangat, ')+prefs.name+'!';
-  $('resultName').textContent=s.song.title;
-  $('again').onclick=()=>{dismiss();if(room.isGuest()) $('friends').click(); else prepare(s.song);};
-  $('return').onclick=dismiss;
-  $('png').onclick=()=>ticket(s);
+  const cheer=!s.stars?'Tetap semangat!':record && previous?'Rekor baru!':'Hebat sekali!';
+  presentResult({song:s.song,stars:s.stars,played:s.played,rounds,photo:s.photo},cheer,s.effects);
 }
 
-async function ticket(s){
-  const canvas=document.createElement('canvas');
-  canvas.width=960; canvas.height=800;
-  const ctx=canvas.getContext('2d');
-  const image=new Image();
-  image.src=s.photo || logo;
-  await image.decode();
-  const wash=ctx.createLinearGradient(0,0,950,800);
-  wash.addColorStop(0,'#4924ad');wash.addColorStop(1,'#a941ed');
-  ctx.fillStyle=wash; ctx.fillRect(0,0,960,800);
-  ctx.textAlign='center';
-  function line(text,y,size,color='#ffffff'){
-    ctx.fillStyle=color; ctx.font='650 '+size+'px Fredoka, Nunito, sans-serif'; ctx.fillText(text,480,y,855);
-  }
-  line('AYO GERAK!',100,70,'#ffdf48');
-  const w=s.photo ? 400 : 300;
-  ctx.drawImage(image,480-w/2,145,w,300);
-  line(prefs.name,525,56);
-  line(s.stars+' BINTANG',620,75,'#ffdf48');
-  line(s.song.title,699,38);
-  line(s.song.channel,748,28);
-  download(canvas.toDataURL('image/png'),'Kartu-Bintang-Ayo-Gerak.png');
+function presentResult(data,cheer,effects) {
+  dialog(cheer,$('scoreCard'));
+  beforeClose=showCard({...data,name:prefs.name},effects,download);
+  if(room.isGuest()) $('again').querySelector('span').textContent='Ke Ruang';
+  $('again').onclick=()=>{
+    dismiss();
+    if(room.isGuest()) $('friends').click();
+    else prepare(data.song);
+  };
+  $('return').onclick=dismiss;
 }
 
 $('feedback').onclick=()=>{if(session && !session.engine.hasCamera) award();};

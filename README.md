@@ -29,3 +29,9 @@ Setiap entri tambahan menggunakan videoId (11 karakter), title, channel dan rout
 - Kamera mengukur perubahan piksel seluruh gambar, area atas, sisi dan keadaan diam. Mikrofon mengukur tingkat suara. Ini perkiraan aktivitas, bukan pemeriksaan anatomi, pengenalan wajah atau verifikasi kata. Kamera dan mikrofon diproses di perangkat. Foto opsional berada di memori untuk Kartu Bintang dan baru menjadi berkas saat diunduh. Tanpa kamera, anak atau pendamping bisa menekan **Sudah ikut!** atau spasi. Setiap ronde menghasilkan paling banyak satu bintang.
 - **Main Bareng** memakai PeerJS dan WebRTC untuk maksimal delapan layar. Pemimpin membagikan kode atau tautan secara pribadi. Tamu mengonfirmasi sebelum memutar video. Perangkat bertukar nama panggilan, informasi lagu, waktu dan skor. Video kamera, foto dan suara mikrofon tidak dikirim ke ruang. Jaringan tertentu memblokir sambungan antarpemain.
 - Logo asli bersumber dari aset BillBot milik pengelola. Ilustrasi memakai referensi visual Awas Lantai Lava. Lihat `assets/illustrations.md` untuk prompt. Lisensi font Fredoka dan Nunito disertakan di `assets/fonts`.
+
+## Kartu Bintang
+
+Saat video selesai atau pemain memilih Selesai, bintang dihitung di kartu. Satu bintang mewakili satu ronde berhasil. Angka pembanding menunjukkan jumlah ronde untuk satu video penuh. Durasi bermain hanya bertambah saat pemutar berjalan. Animasi dapat dilewati atau diputar ulang lewat tombol kiri atas. Pengaturan pengurangan gerakan pada perangkat menampilkan hasil akhir langsung.
+
+Tombol Simpan Kartu mengunduh PNG 1080 × 1350 dengan skor akhir, termasuk bila ditekan sebelum animasi berakhir. Buka Bintangku dan pilih judul untuk melihat kembali pencapaian tertinggi dengan nama profil yang sedang aktif. Riwayat menyimpan angka terbaik, jumlah ronde, dan waktu bermain di browser yang sama. Hasil lama tanpa catatan waktu tidak menampilkan durasi bermain. Foto sesi dan kartu video lokal hanya tersedia di akhir sesi itu.
