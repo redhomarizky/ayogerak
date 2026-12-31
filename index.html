@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYO GERAK! — Game Gerak &amp; Lagu Anak BillBot Kids</title>
+  <meta name="description" content="Game gerak tubuh &amp; bernyanyi interaktif bernuansa anak-anak bersama Billy dan teman-teman robot BillBot Kids (@BillBotKids). Gratis langsung dari browser!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="kids-theme">
+  <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================== MOBILE LANDSCAPE ORIENTATION PROMPT ===================== -->
+  <div id="mobile-rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+    <div class="rotate-card">
+      <div class="rotate-phone-anim" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <rect x="19" y="8" width="26" height="48" rx="7" stroke="#00B4FF" stroke-width="3" fill="rgba(0,180,255,0.12)"/>
+          <line x1="28" y1="49" x2="36" y2="49" stroke="#FF4D8D" stroke-width="3" stroke-linecap="round"/>
+          <path d="M52 24 C56 28, 56 36, 52 40" stroke="#FFB800" stroke-width="2.6" stroke-linecap="round"/>
+          <polyline points="49,37 52,41 56,38" stroke="#FFB800" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="rotate-kicker mono-num">AYO GERAK! · BILLBOT KIDS</p>
+      <h2 id="rotate-title" class="rotate-title">PUTAR HP KE LANDSCAPE</h2>
+      <p class="rotate-desc">Putar layar HP ke posisi miring agar video Billy, kamera, dan panduan gerakan tampil besar dan mudah diikuti anak.</p>
+      <button type="button" id="lock-landscape-btn" class="btn-pro btn-pro-start btn-full">
+        <span class="start-btn-inner">BUKA LANDSCAPE SEKARANG</span>
+      </button>
+      <p id="rotate-status-hint" class="rotate-hint" hidden></p>
+      <button type="button" id="continue-portrait-btn" class="btn-pro btn-pro-ghost btn-xs">
+        LANJUT MODE PORTRAIT
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== CHEERFUL BILLBOT KIDS STOP-MOTION INTRO (PURE SVG · 0 LAG) ===================== -->
+  <div id="intro-stopmotion" class="stopmotion-overlay kids-intro" data-frame="1" role="dialog" aria-label="Intro ceria Ayo Gerak BillBot Kids" aria-modal="true">
+    <div id="sm-fx-layer" class="sm-fx-layer" aria-hidden="true"></div>
+    <div class="sm-sprocket sm-sprocket-top" aria-hidden="true"></div>
+
+    <div class="sm-hud-bar">
+      <span class="sm-rec-pill mono-num"><span class="sm-rec-dot" aria-hidden="true"></span>BILLBOT KIDS · AYO GERAK!</span>
+      <span id="sm-frame-code" class="sm-frame-code mono-num">BIP 01 / 06</span>
+      <button type="button" id="intro-skip-btn" class="btn-hud">LEWATI &raquo;</button>
+    </div>
+
+    <div class="sm-stage">
+      <!-- Pure Vector BillBot Kids Playground Scene (Billy + 3 Friend Robots + Rainbow + Stars) -->
+      <svg class="sm-svg" viewBox="0 0 800 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="smGlow" cx="50%" cy="46%" r="58%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.52"/>
+            <stop offset="55%" stop-color="#FFB800" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#0E2A5C" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect class="sm-wash" x="0" y="0" width="800" height="400" fill="url(#smGlow)"/>
+
+        <!-- Soft Rainbow Arcs -->
+        <g class="sm-beams" fill="none" stroke-linecap="round">
+          <path d="M120 340 A280 260 0 0 1 680 340" stroke="#FF4D8D" stroke-width="14" opacity="0.34"/>
+          <path d="M148 340 A252 232 0 0 1 652 340" stroke="#FFB800" stroke-width="14" opacity="0.38"/>
+          <path d="M176 340 A224 204 0 0 1 624 340" stroke="#22C55E" stroke-width="14" opacity="0.34"/>
+          <path d="M204 340 A196 176 0 0 1 596 340" stroke="#00B4FF" stroke-width="14" opacity="0.38"/>
+        </g>
+
+        <!-- Twinkling Playground Stars & Bubbles -->
+        <g class="sm-ocean sm-ocean-a">
+          <circle cx="88" cy="96" r="8" fill="#FFB800"/>
+          <circle cx="164" cy="68" r="6" fill="#FF4D8D"/>
+          <circle cx="642" cy="74" r="7" fill="#22C55E"/>
+          <circle cx="714" cy="108" r="8" fill="#00B4FF"/>
+          <circle cx="122" cy="186" r="6" fill="#8B5CF6"/>
+          <circle cx="688" cy="192" r="6" fill="#FFB800"/>
+        </g>
+        <g class="sm-ocean sm-ocean-b">
+          <circle cx="124" cy="134" r="6" fill="#22C55E"/>
+          <circle cx="218" cy="84" r="5" fill="#00B4FF"/>
+          <circle cx="586" cy="82" r="5" fill="#FF4D8D"/>
+          <circle cx="672" cy="142" r="6" fill="#8B5CF6"/>
+        </g>
+
+        <!-- Cutout Stars -->
+        <g class="sm-stars">
+          <polygon fill="#FFB800" points="164,84 172,102 190,110 172,118 164,136 156,118 138,110 156,102"/>
+          <polygon fill="#FF4D8D" points="636,80 644,98 662,106 644,114 636,132 628,114 610,106 628,98"/>
+          <polygon fill="#22C55E" points="214,226 220,240 234,246 220,252 214,266 208,252 194,246 208,240"/>
+          <polygon fill="#00B4FF" points="586,222 592,236 606,242 592,248 586,262 580,248 566,242 580,236"/>
+        </g>
+
+        <!-- Center Hero: BILLY (Blue & White Hovering Robot with Yellow Visor & Glowing Cyan Smile!) -->
+        <g class="sm-lightstick">
+          <circle class="sm-orb-ring" cx="400" cy="166" r="96" fill="none" stroke="#FFB800" stroke-width="4" stroke-dasharray="12 10"/>
+          <!-- Antenna -->
+          <line x1="400" y1="86" x2="400" y2="108" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="400" cy="78" r="11" fill="#00E5FF" stroke="#FFFFFF" stroke-width="4"/>
+          <!-- Head -->
+          <rect x="334" y="108" width="132" height="94" rx="34" fill="#FFFFFF" stroke="#00B4FF" stroke-width="6"/>
+          <!-- Yellow Forehead Visor -->
+          <rect x="356" y="114" width="88" height="16" rx="8" fill="#FFB800"/>
+          <!-- Face Screen -->
+          <rect x="350" y="136" width="100" height="54" rx="20" fill="#0E1B38"/>
+          <!-- Glowing Cyan Eyes -->
+          <circle cx="378" cy="158" r="9" fill="#2CE8FF"/>
+          <circle cx="422" cy="158" r="9" fill="#2CE8FF"/>
+          <!-- Rosy Cheeks -->
+          <circle cx="364" cy="171" r="6" fill="#FF4D8D" opacity="0.72"/>
+          <circle cx="436" cy="171" r="6" fill="#FF4D8D" opacity="0.72"/>
+          <!-- Happy Smile -->
+          <path d="M386 172 Q400 186 414 172" fill="none" stroke="#2CE8FF" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Hover Body -->
+          <rect x="364" y="206" width="72" height="52" rx="24" fill="#00B4FF" stroke="#FFFFFF" stroke-width="5"/>
+          <circle cx="400" cy="232" r="10" fill="#FFB800"/>
+          <!-- Waving Arms -->
+          <path d="M362 220 Q328 202 318 178" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+          <path d="M438 220 Q472 202 482 178" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+        </g>
+
+        <!-- Friend Robots Bouncing at Bottom (Si Per Hijau, Roda Ungu, Anjing Pink) -->
+        <g class="sm-crowd sm-crowd-odd">
+          <!-- Green Spring Robot -->
+          <rect x="136" y="302" width="64" height="54" rx="18" fill="#22C55E" stroke="#FFFFFF" stroke-width="4"/>
+          <circle cx="156" cy="326" r="6" fill="#FFFFFF"/>
+          <circle cx="180" cy="326" r="6" fill="#FFFFFF"/>
+          <path d="M158 340 Q168 350 178 340" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Pink Puppy Robot -->
+          <rect x="600" y="302" width="64" height="54" rx="18" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="4"/>
+          <ellipse cx="600" cy="316" rx="10" ry="18" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="3.5"/>
+          <ellipse cx="664" cy="316" rx="10" ry="18" fill="#FF4D8D" stroke="#FFFFFF" stroke-width="3.5"/>
+          <circle cx="620" cy="326" r="6" fill="#FFFFFF"/>
+          <circle cx="644" cy="326" r="6" fill="#FFFFFF"/>
+        </g>
+
+        <g class="sm-crowd sm-crowd-even">
+          <!-- Purple Unicycle Robot -->
+          <rect x="248" y="316" width="58" height="48" rx="14" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="4"/>
+          <circle cx="266" cy="338" r="5.5" fill="#FFFFFF"/>
+          <circle cx="288" cy="338" r="5.5" fill="#FFFFFF"/>
+          <!-- Sunny Yellow Star Buddy -->
+          <rect x="494" y="316" width="58" height="48" rx="14" fill="#FFB800" stroke="#FFFFFF" stroke-width="4"/>
+          <circle cx="512" cy="338" r="5.5" fill="#0E1B38"/>
+          <circle cx="534" cy="338" r="5.5" fill="#0E1B38"/>
+        </g>
+      </svg>
+
+      <!-- Kinetic Stop-Motion Caption & Countdown -->
+      <div class="sm-caption-box">
+        <span id="sm-kicker" class="sm-kicker mono-num">HALO TEMAN-TEMAN BILLY!</span>
+        <strong id="sm-headline" class="sm-headline">03</strong>
+      </div>
+    </div>
+
+    <div class="sm-sprocket sm-sprocket-bot" aria-hidden="true"></div>
+  </div>
+
+  <!-- ===================== VIEW 1: KIDS PLAYGROUND LOBBY ===================== -->
+  <div id="lobby-view" class="lobby-shell">
+    <header class="site-header">
+      <div class="brand-lockup">
+        <span class="brand-slash" aria-hidden="true"></span>
+        <div>
+          <p class="brand-kicker">BILLBOT KIDS MUSIC · @BillBotKids</p>
+          <h1 class="brand-title">AYO <span>GERAK!</span></h1>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="player-id-strip">
+          <label for="player-name" class="visually-hidden">Nama Anak</label>
+          <span class="id-label">NAMA</span>
+          <input
+            id="player-name"
+            type="text"
+            class="id-input"
+            maxlength="20"
+            value="ADIK CERIA"
+            autocomplete="nickname"
+            placeholder="NAMA KAMU"
+          >
+        </div>
+        <button type="button" id="open-room-btn" class="btn-pro btn-pro-room">
+          <span class="room-btn-dot" aria-hidden="true"></span>
+          <span id="open-room-label">MAIN BARENG</span>
+        </button>
+        <button type="button" id="replay-intro-btn" class="btn-pro btn-pro-ghost">INTRO</button>
+        <button type="button" id="open-guide-btn" class="btn-pro btn-pro-ghost">CARA MAIN</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="lobby-main lobby-console">
+      <!-- LEFT COLUMN: BIG SONG PREVIEW (TOP) + SONG SLIDER DOCK (BOTTOM) -->
+      <div class="lobby-left-col">
+        <section class="prep-stage-card" aria-labelledby="selected-song-title">
+          <div id="hero-stage-frame" class="deck-hero deck-hero-lg">
+            <img id="deck-thumb" src="https://i.ytimg.com/vi/8t9xKb9d7po/hqdefault.jpg" alt="" class="deck-thumb">
+            <div class="deck-hero-scrim"></div>
+            <div class="deck-hero-info">
+              <div class="deck-tags">
+                <span id="deck-diff-tag" class="diff-pill">SERU!</span>
+                <span id="deck-bpm-tag" class="bpm-pill mono-num">115 BPM</span>
+                <span id="selected-bias-pill" class="bias-active-pill">BILLY</span>
+              </div>
+              <h2 id="selected-song-title" class="deck-song-title">MERAH STOP, HIJAU JALAN!</h2>
+              <p id="selected-song-stage" class="deck-song-stage">Taman Kota BillBot · @BillBotKids</p>
+            </div>
+          </div>
+
+          <div class="prep-meta-bar">
+            <div class="prep-briefing">
+              <p class="section-eyebrow">GERAKAN YANG DIBACA KAMERA</p>
+              <div class="prep-cue-pills">
+                <span class="prep-cue-tag">DIAM PATUNG!</span>
+                <span class="prep-cue-tag">LOMPAT TINGGI</span>
+                <span class="prep-cue-tag">KIRI &amp; KANAN</span>
+                <span class="prep-cue-tag">AYO JALAN</span>
+                <span class="prep-cue-tag">NYANYI &amp; KUIS</span>
+                <span class="prep-cue-tag">FOTO BINTANG</span>
+              </div>
+            </div>
+
+            <div class="bias-rail" role="radiogroup" aria-label="Pilih Teman Robot BillBot">
+              <span class="bias-rail-label">ROBOT</span>
+              <div id="bias-picker" class="bias-picker">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM SONG SLIDER DOCK -->
+        <section class="stage-slider-dock" aria-labelledby="catalog-heading">
+          <div class="stage-dock-head">
+            <div class="stage-dock-tabs">
+              <button type="button" id="stage-tab-preset" class="dock-tab-btn is-active" aria-pressed="true">
+                <span id="catalog-heading">PILIH LAGU BILLBOT</span>
+                <span class="dock-tab-count mono-num">04</span>
+              </button>
+
+              <button type="button" id="stage-tab-custom" class="dock-tab-btn dock-tab-custom" aria-expanded="false" aria-controls="custom-stage-panel">
+                <svg class="custom-yt-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <rect x="2" y="4.5" width="20" height="15" rx="4" fill="#FF4D8D"/>
+                  <polygon points="10,8.5 16.5,12 10,15.5" fill="#FFFFFF"/>
+                </svg>
+                <span>LAGU LAIN</span>
+                <span class="custom-tab-hint">LINK YOUTUBE</span>
+              </button>
+            </div>
+
+            <div class="stage-slider-nav" aria-label="Navigasi geser daftar lagu">
+              <span class="slider-hint-text">GESER LAGU</span>
+              <button type="button" id="stage-slide-prev" class="slider-arrow-btn" aria-label="Geser ke kiri">&lsaquo;</button>
+              <button type="button" id="stage-slide-next" class="slider-arrow-btn" aria-label="Geser ke kanan">&rsaquo;</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Custom YouTube URL Input -->
+          <div id="custom-stage-panel" class="custom-stage-spotlight" hidden>
+            <div class="custom-stage-bar">
+              <label for="custom-yt-url" class="custom-bar-badge">
+                <svg class="custom-yt-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <rect x="2" y="4.5" width="20" height="15" rx="4" fill="#FF4D8D"/>
+                  <polygon points="10,8.5 16.5,12 10,15.5" fill="#FFFFFF"/>
+                </svg>
+                <span>LINK YOUTUBE</span>
+              </label>
+              <input
+                id="custom-yt-url"
+                type="url"
+                class="custom-url-input"
+                placeholder="Tempel link video YouTube anak lain (youtube.com/watch?v=... atau youtu.be/...)"
+              >
+              <button type="button" id="apply-custom-url-btn" class="btn-pro btn-pro-cyan">MUAT LAGU &rsaquo;</button>
+            </div>
+            <p id="custom-url-feedback" class="feedback-line" aria-live="polite"></p>
+          </div>
+
+          <!-- Horizontal Sliding 16:9 Song Cards -->
+          <div id="stage-slider-viewport" class="stage-slider-viewport">
+            <div id="song-list" class="stage-slider-track" role="radiogroup" aria-label="Pilih lagu BillBot Kids">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT PANEL: CAMERA & MIC SETUP + MAIN BARENG + MULAI -->
+      <aside class="soundcheck-deck" aria-labelledby="deck-heading">
+        <div class="deck-sensor-block">
+          <div class="deck-sensor-head">
+            <h3 id="deck-heading" class="deck-subhead">KAMERA &amp; MIKROFON</h3>
+            <span id="sensor-status-tag" class="sensor-pill is-idle">SIAP</span>
+          </div>
+
+          <div class="sensor-monitor-frame">
+            <video id="lobby-video" class="preview-video" autoplay playsinline muted></video>
+            <canvas id="lobby-overlay" class="preview-overlay" width="320" height="240" aria-hidden="true"></canvas>
+            <div id="preview-placeholder" class="preview-placeholder">
+              <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="6" r="3"/>
+                <path d="M5 10l4 3v7m10-10l-4 3v7M9 13h6"/>
+              </svg>
+              <p>Nyalakan kamera agar Billy bisa melihat gerakan, lompatan, dan patungmu! 100% aman di perangkat sendiri.</p>
+            </div>
+          </div>
+
+          <div class="telemetry-row">
+            <div class="tel-item">
+              <div class="tel-head">
+                <span>GERAK</span>
+                <span id="lobby-motion-val" class="mono-num">0%</span>
+              </div>
+              <div class="tel-track" role="progressbar" aria-label="Level gerakan kamera" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lobby-motion-bar-wrap">
+                <div id="lobby-motion-bar" class="tel-fill tel-cyan"></div>
+              </div>
+            </div>
+            <div class="tel-item">
+              <div class="tel-head">
+                <span>SUARA</span>
+                <span id="lobby-audio-val" class="mono-num">0%</span>
+              </div>
+              <div class="tel-track" role="progressbar" aria-label="Level suara mikrofon" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lobby-audio-bar-wrap">
+                <div id="lobby-audio-bar" class="tel-fill tel-magenta"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sensor-btn-stack">
+            <button type="button" id="enable-sensors-btn" class="btn-pro btn-pro-outline btn-full">
+              NYALAKAN KAMERA &amp; MIC
+            </button>
+            <div class="sensor-sub-controls">
+              <button type="button" id="calibrate-noise-btn" class="btn-pro btn-pro-ghost btn-xs" disabled>
+                KALIBRASI RUANGAN (3D)
+              </button>
+              <label class="toggle-inline" for="privacy-mode-toggle">
+                <input type="checkbox" id="privacy-mode-toggle">
+                <span>MODE SILUET (AMAN)</span>
+              </label>
+            </div>
+            <p id="sensor-tip" class="sensor-tip">Video kamera 100% diproses di perangkat sendiri &amp; tidak pernah dikirim ke internet.</p>
+          </div>
+        </div>
+
+        <!-- INLINE MAIN BARENG TEMAN / KELAS -->
+        <div class="deck-multiplayer-block" aria-labelledby="side-mp-heading">
+          <div class="deck-mp-head">
+            <h3 id="side-mp-heading" class="deck-subhead">MAIN BARENG TEMAN / KELAS</h3>
+            <span id="side-room-status-pill" class="sensor-pill is-idle">SENDIRI</span>
+          </div>
+
+          <div id="side-room-idle" class="side-room-idle">
+            <p class="side-mp-desc">Main gerak bareng saudara atau teman kelas (maks 8 layar) dalam 1 room sinkron.</p>
+            <div class="side-mp-actions">
+              <button type="button" id="side-create-room-btn" class="btn-pro btn-pro-room btn-xs">
+                BUAT ROOM
+              </button>
+              <div class="side-join-group">
+                <label for="side-room-code-input" class="visually-hidden">Kode Room</label>
+                <input
+                  id="side-room-code-input"
+                  type="text"
+                  class="side-code-input mono-num"
+                  maxlength="4"
+                  placeholder="KODE"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button type="button" id="side-join-room-btn" class="btn-pro btn-pro-cyan btn-xs">
+                  GABUNG
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="side-room-active" class="side-room-active" hidden>
+            <div class="side-room-live-row">
+              <div class="side-room-code-chip">
+                <span class="side-room-code-lbl">ROOM</span>
+                <strong id="side-room-code-val" class="mono-num">----</strong>
+              </div>
+              <span id="side-room-member-pill" class="side-room-member-pill mono-num">1 / 8 TEMAN</span>
+            </div>
+            <div class="side-room-live-actions">
+              <button type="button" id="side-copy-room-link-btn" class="btn-pro btn-pro-cyan btn-xs">SALIN LINK</button>
+              <button type="button" id="side-manage-room-btn" class="btn-pro btn-pro-ghost btn-xs">TEMAN / KELUAR</button>
+            </div>
+          </div>
+
+          <p id="side-room-note" class="side-room-note" aria-live="polite" hidden></p>
+        </div>
+
+        <label class="launch-option-toggle" for="fullscreen-on-start-toggle">
+          <input type="checkbox" id="fullscreen-on-start-toggle">
+          <span class="launch-opt-box" aria-hidden="true"></span>
+          <span class="launch-opt-copy">
+            <strong>LAYAR PENUH OTOMATIS</strong>
+            <small>Cocok untuk TV, proyektor kelas PAUD/TK, atau laptop</small>
+          </span>
+        </label>
+
+        <button type="button" id="enter-concert-btn" class="btn-pro btn-pro-start btn-full">
+          <span class="start-btn-inner">MULAI AYO GERAK!</span>
+        </button>
+        <p id="demo-mode-note" class="demo-note">Tanpa kamera? Bisa langsung main pakai tombol latihan!</p>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>AYO GERAK! · BILLBOT KIDS MUSIC (@BillBotKids) · GAME GERAK &amp; SENAM ANAK INDONESIA · AMAN &amp; GRATIS DI BROWSER</p>
+    </footer>
+  </div>
+
+  <!-- ===================== VIEW 2: FULL-SCREEN KIDS PLAYGROUND STAGE HUD ===================== -->
+  <div id="concert-view" class="concert-shell" hidden>
+    <main class="arena-stage-wrap">
+      <div id="stage-frame" class="stage-video-container">
+        <div id="yt-player-mount" class="yt-mount"></div>
+
+        <div id="stage-ambient" class="stage-ambient" aria-hidden="true"></div>
+        <div id="concert-aura-beams" class="concert-aura-beams" aria-hidden="true"></div>
+
+        <!-- FLOATING TOP KIDS STAR HUD -->
+        <header class="arena-hud-overlay">
+          <div class="pro-rank-hud">
+            <div id="hud-rank-badge" class="hud-rank-badge" data-grade="C">
+              <span id="hud-rank-letter" class="rank-letter">★</span>
+            </div>
+
+            <div class="hud-gauge-col">
+              <div class="pro-bar-track" role="progressbar" aria-label="Skor Bintang Ayo Gerak" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="arena-score-bar-wrap">
+                <div id="arena-score-bar" class="pro-bar-fill"></div>
+                <div class="pro-rank-nodes" aria-hidden="true">
+                  <span class="rank-node" data-at="20" style="inset-inline-start: 20%;">C</span>
+                  <span class="rank-node" data-at="45" style="inset-inline-start: 45%;">B</span>
+                  <span class="rank-node" data-at="65" style="inset-inline-start: 65%;">A</span>
+                  <span class="rank-node" data-at="80" style="inset-inline-start: 80%;">S</span>
+                  <span class="rank-node" data-at="92" style="inset-inline-start: 92%;">S+</span>
+                </div>
+              </div>
+
+              <div class="pro-score-meta">
+                <strong id="arena-points-live" class="pro-points mono-num">000,000</strong>
+                <span id="arena-score-live" class="pro-percent mono-num">0%</span>
+                <span id="hud-stars-row" class="pro-stars" aria-hidden="true">
+                  <svg class="hud-star" data-at="20" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg class="hud-star" data-at="45" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg class="hud-star" data-at="65" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg class="hud-star" data-at="80" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                  <svg class="hud-star" data-at="92" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                </span>
+                <span id="hype-tier-label" class="pro-fever-chip" hidden>SUPER CERIA!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arena-right">
+            <span id="arena-time-display" class="hud-time mono-num">00:00 / 00:00</span>
+            <button type="button" id="toggle-crowd-aura-btn" class="btn-hud is-active" aria-pressed="true" title="Suara tepuk tangan &amp; lonceng ceria">
+              TEPUK: ON
+            </button>
+            <button type="button" id="toggle-fullscreen-arena-btn" class="btn-hud" aria-pressed="false">
+              LAYAR PENUH
+            </button>
+            <button type="button" id="toggle-silhouette-arena-btn" class="btn-hud" aria-pressed="false">
+              SILUET
+            </button>
+            <button type="button" id="finish-concert-btn" class="btn-hud btn-hud-end">
+              SELESAI
+            </button>
+          </div>
+        </header>
+
+        <div id="spark-layer" class="spark-layer" aria-hidden="true"></div>
+
+        <!-- BOXLESS FLOATING JUDGMENT & COMBO CALLOUT -->
+        <div id="combo-stage-hud" class="combo-stage-hud" data-tier="idle" aria-live="off">
+          <span id="judgment-word" class="judgment-word" data-judge="excellent">HEBAT!</span>
+          <div class="combo-num-wrap">
+            <strong id="arena-combo" class="combo-huge-num mono-num">0</strong>
+            <span class="combo-sub-label">KOMPAK</span>
+          </div>
+          <span id="combo-hype-tag" class="combo-tier-line">1.0x BARENG BILLY</span>
+          <span id="combo-bonus-tag" class="combo-bonus-tag" hidden>GERAK + NYANYI!</span>
+          <div class="combo-grace-track" aria-hidden="true">
+            <div id="combo-grace-fill" class="combo-grace-fill"></div>
+          </div>
+        </div>
+
+        <div id="combo-milestone-toast" class="milestone-ribbon" hidden aria-hidden="true">
+          <span id="combo-milestone-text">5x KOMPAK · HEBAT BANGET!</span>
+        </div>
+
+        <!-- LIVE ROOM SQUAD HUD -->
+        <aside id="squad-hud" class="squad-hud" hidden aria-label="Papan skor main bareng teman">
+          <div class="squad-hud-head">
+            <span class="squad-live-pill mono-num"><span class="squad-live-dot" aria-hidden="true"></span>ROOM <strong id="squad-hud-code">----</strong></span>
+            <span id="squad-hud-count" class="squad-count mono-num">1 TEMAN</span>
+          </div>
+          <ol id="squad-leaderboard" class="squad-leaderboard"></ol>
+          <div class="squad-cheer-row" aria-label="Kirim sorakan ceria ke teman">
+            <button type="button" class="cheer-chip" data-cheer="HEBAT!">HEBAT!</button>
+            <button type="button" class="cheer-chip" data-cheer="HOREEE!">HOREEE!</button>
+            <button type="button" class="cheer-chip" data-cheer="BIP BIP!">BIP BIP!</button>
+            <button type="button" class="cheer-chip" data-cheer="KEREN!">KEREN!</button>
+          </div>
+        </aside>
+
+        <div id="room-cheer-toast" class="room-cheer-toast" hidden aria-live="polite">
+          <span id="room-cheer-sender" class="room-cheer-sender">ADIK CERIA</span>
+          <strong id="room-cheer-text" class="room-cheer-text">HEBAT!</strong>
+        </div>
+
+        <div id="jumbotron-flash" class="jumbotron-flash" aria-hidden="true"></div>
+
+        <!-- Playback start / fallback overlay -->
+        <div id="stage-status-overlay" class="stage-status-overlay" hidden>
+          <div class="stage-status-card">
+            <p class="status-eyebrow">SIAP BERMAIN!</p>
+            <p id="stage-status-text" class="stage-status-text">Menyiapkan video BillBot Kids...</p>
+            <div class="stage-status-actions">
+              <button type="button" id="manual-play-btn" class="btn-pro btn-pro-start" hidden>PUTAR LAGU</button>
+              <button type="button" id="fallback-clock-btn" class="btn-pro btn-pro-cyan" hidden>MULAI TIMER GERAK</button>
+              <button type="button" id="back-to-lobby-error-btn" class="btn-pro btn-pro-ghost">GANTI LAGU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KIDS ACTION CUE & PICTOGRAM (BOTTOM-LEFT) -->
+        <section id="cue-banner" class="cue-hud-boxless" data-type="free" aria-label="Panduan gerakan lagu">
+          <div id="cue-pictogram" class="cue-pictogram" aria-hidden="true"></div>
+          <div class="cue-text-track">
+            <div class="cue-meta-line">
+              <span id="cue-badge" class="cue-tag" data-type="free">GERAK BEBAS</span>
+              <span id="cue-feedback-chip" class="cue-judge-flash" hidden>HEBAT!</span>
+            </div>
+            <p id="cue-headline" class="cue-headline">AYO GERAK BERSAMA BILLY!</p>
+            <p id="cue-subtext" class="cue-subtext">Ikuti gerakan tangan, lompat, dan patung sesuai lagunya ya!</p>
+            <div class="cue-beat-line" aria-hidden="true">
+              <div id="cue-progress-fill" class="cue-beat-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KIDS CAMERA MONITOR (BOTTOM-RIGHT) -->
+        <aside id="fancam-pip" class="dc-monitor" aria-label="Monitor gerakan anak">
+          <div class="dc-monitor-top">
+            <span class="dc-tag"><span class="dc-rec-dot" aria-hidden="true"></span>KAMERA · <span id="pip-bias-label">BILLY</span></span>
+            <span id="pip-sensor-mode" class="dc-mode">AKTIF</span>
+          </div>
+
+          <div class="dc-monitor-body">
+            <div class="dc-side-rail" title="Energi Gerak">
+              <div id="pip-motion-bar" class="dc-rail-fill dc-rail-cyan"></div>
+            </div>
+
+            <div class="dc-canvas-frame">
+              <canvas id="fancam-canvas" class="fancam-canvas" width="220" height="165"></canvas>
+              <div id="pip-jumbotron-badge" class="pip-jumbotron-badge" hidden>
+                <span>SENYUM!</span>
+                <strong id="pip-countdown" class="mono-num">3</strong>
+              </div>
+            </div>
+
+            <div class="dc-side-rail" title="Suara Nyanyi">
+              <div id="pip-vocal-bar" class="dc-rail-fill dc-rail-magenta"></div>
+            </div>
+          </div>
+
+          <div class="dc-monitor-foot">
+            <span>GERAK</span>
+            <span class="dc-slot-note">BILLBOT KIDS</span>
+            <span>SUARA</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Optional Fallback Controls Bar (Only shown in Demo / No-Sensor mode) -->
+      <div id="demo-controls-bar" class="demo-controls-bar" hidden>
+        <span class="demo-bar-label">TOMBOL LATIHAN</span>
+        <div class="demo-btn-group">
+          <button type="button" class="btn-hud" data-sim="dance">GERAK / JALAN <kbd>D</kbd></button>
+          <button type="button" class="btn-hud" data-sim="freeze">DIAM PATUNG <kbd>F</kbd></button>
+          <button type="button" class="btn-hud" data-sim="wave">AYUN / KIRI-KANAN <kbd>W</kbd></button>
+          <button type="button" class="btn-hud" data-sim="jump">LOMPAT <kbd>J</kbd></button>
+          <button type="button" class="btn-hud" data-sim="sing">NYANYI <kbd>SPASI</kbd></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== DIALOG 1: CARA BERMAIN ===================== -->
+  <dialog id="guide-dialog" class="pro-dialog" closedby="any" aria-labelledby="guide-dialog-title">
+    <div class="pro-dialog-head">
+      <div>
+        <p class="section-eyebrow">PANDUAN AYAH, BUNDA &amp; GURU PAUD/TK</p>
+        <h1 id="guide-dialog-title" class="pro-dialog-title">CARA BERMAIN AYO GERAK!</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" value="close" class="icon-close-btn" aria-label="Tutup panduan">&#10005;</button>
+      </form>
+    </div>
+    <div class="pro-dialog-body">
+      <div class="glossary-grid">
+        <div class="glossary-card"><strong>DIAM PATUNG!</strong><span>Saat lampu merah / musik berhenti, diam di depan kamera biar dapat nilai SUPER!</span></div>
+        <div class="glossary-card"><strong>LOMPAT TINGGI</strong><span>Angkat kedua tangan tinggi atau lompat di bagian atas kamera saat Lompat Hitung.</span></div>
+        <div class="glossary-card"><strong>KIRI &amp; KANAN</strong><span>Ayunkan tangan atau tengok kiri-kanan saat lagu meminta cek jalan / goyang robot.</span></div>
+        <div class="glossary-card"><strong>100% AMAN</strong><span>Kamera hanya diproses di perangkat sendiri. Aktifkan Mode Siluet untuk privasi ekstra.</span></div>
+      </div>
+
+      <ol class="guide-steps">
+        <li><strong>Pilih Lagu &amp; Teman Robot:</strong> Pilih salah satu dari 4 lagu resmi <strong>BillBot Kids</strong> dan pilih teman robot favoritmu (Billy, Si Per, Roda Ungu, atau Anjing Pink).</li>
+        <li><strong>Nyalakan Kamera &amp; Mic:</strong> Berdiri sekitar 1,5–2 meter di depan laptop/HP agar badan dan tangan terlihat jelas.</li>
+        <li><strong>Ikuti Gerakan Lagu:</strong> Kamera otomatis membaca apakah anak sedang <em>menari/jalan</em>, <em>diam seperti patung</em>, <em>melompat</em>, <em>mengayun kiri-kanan</em>, atau <em>bernyanyi</em>!</li>
+        <li><strong>Dapatkan Kartu Bintang:</strong> Di akhir lagu, simpan <strong>Kartu Bintang Ayo Gerak (PNG)</strong> sebagai kenang-kenangan si kecil!</li>
+      </ol>
+
+      <form method="dialog" class="pro-dialog-foot">
+        <button type="submit" value="ok" class="btn-pro btn-pro-start" autofocus>SIAP BERMAIN!</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ===================== DIALOG 2: CELEBRATION REVEAL & KARTU BINTANG ===================== -->
+  <dialog id="result-dialog" class="pro-dialog result-dialog" aria-labelledby="result-dialog-title">
+    <div id="res-confetti-layer" class="res-confetti-layer" aria-hidden="true"></div>
+
+    <div class="pro-dialog-head">
+      <div>
+        <p class="section-eyebrow">HOREEE! LAGU SELESAI · BILLBOT KIDS</p>
+        <h1 id="result-dialog-title" class="pro-dialog-title">KARTU BINTANG AYO GERAK!</h1>
+      </div>
+      <div class="dialog-head-actions">
+        <button type="button" id="res-skip-btn" class="btn-hud" hidden>LEWATI &raquo;</button>
+      </div>
+    </div>
+
+    <div class="result-body">
+      <div id="res-reveal-theater" class="reveal-theater" data-phase="tally">
+        <div id="res-tally-stage" class="tally-center-stage">
+          <p id="res-player-meta" class="res-meta">BILLY · ADIK CERIA · AYO GERAK!</p>
+
+          <div id="res-ring-wrap" class="rank-ring-wrap rank-ring-xl">
+            <div class="rank-starburst" aria-hidden="true"></div>
+            <div class="rank-ring-burst" aria-hidden="true"></div>
+            <div class="rank-ring-burst rank-ring-burst-2" aria-hidden="true"></div>
+            <svg class="rank-svg-ring" viewBox="0 0 200 200" width="208" height="208" aria-hidden="true">
+              <circle cx="100" cy="100" r="86" class="ring-bg"/>
+              <circle cx="100" cy="100" r="86" class="ring-ticks"/>
+              <circle cx="100" cy="100" r="86" id="res-ring-arc" class="ring-fg" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+            </svg>
+            <div class="rank-ring-center">
+              <span id="res-rank-grade" class="res-grade-letter res-grade-xl">★</span>
+              <span id="res-total-score" class="res-grade-pct res-pct-xl mono-num">0%</span>
+            </div>
+          </div>
+
+          <div id="res-pts-reveal" class="res-pts-center">
+            <strong id="res-total-points" class="res-big-points res-points-xl mono-num">000,000</strong>
+            <span class="res-pts-unit">POIN</span>
+          </div>
+          <span id="res-max-combo-chip" class="res-chip-cyan mono-num">KOMPAK TERBANYAK 0x</span>
+
+          <div id="res-mini-metrics" class="mini-metrics-strip">
+            <div class="mini-metric" data-accent="cyan">
+              <div class="mm-top"><span>GERAK</span><strong id="res-motion-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="res-motion-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="magenta">
+              <div class="mm-top"><span>MISI LAGU</span><strong id="res-mission-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="res-mission-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="lime">
+              <div class="mm-top"><span>NYANYI</span><strong id="res-vocal-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="res-vocal-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="gold">
+              <div class="mm-top"><span>SEMANGAT</span><strong id="res-combo-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="res-combo-bar" class="mm-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="res-stamp-stage" class="stamp-spotlight-stage" hidden>
+          <p class="stamp-stage-eyebrow">FOTO BINTANG AYO GERAK!</p>
+          <div class="stamp-jumbotron-frame">
+            <img id="res-spotlight-img" class="stamp-jumbotron-img" src="" alt="Foto Bintang Ayo Gerak">
+            <div class="stamp-shutter-flash" aria-hidden="true"></div>
+            <div class="stamp-text-layer" aria-live="polite">
+              <span id="res-stamp-text" class="stamp-ink-text">JUARA BINTANG!</span>
+            </div>
+          </div>
+          <p id="res-spotlight-caption" class="stamp-caption mono-num">BILLY · FOTO CERIA</p>
+        </div>
+      </div>
+
+      <!-- PHASE B: KARTU BINTANG BILLBOT KIDS -->
+      <div id="res-collector-wrap" class="collector-reveal-wrap" hidden>
+        <article id="collector-card" class="collector-card">
+          <div class="collector-foil-sheen" aria-hidden="true"></div>
+          <div class="collector-card-top">
+            <span class="collector-brand">AYO GERAK! · KARTU BINTANG BILLBOT KIDS</span>
+            <span id="card-serial-code" class="collector-serial mono-num">BILLY · #2026</span>
+          </div>
+
+          <div class="collector-main">
+            <div class="collector-photo-col">
+              <div class="collector-photo-frame">
+                <img id="card-jumbotron-img" class="collector-photo-img" src="" alt="Foto kenangan Ayo Gerak">
+                <span id="card-stamp-title" class="collector-stamped-text">JUARA BINTANG!</span>
+              </div>
+              <p id="card-photo-caption" class="collector-photo-caption mono-num">BILLY · FOTO CERIA</p>
+            </div>
+
+            <div class="collector-score-col">
+              <p id="card-player-meta" class="res-meta">BILLY · ADIK CERIA · AYO GERAK!</p>
+
+              <div class="collector-rank-row">
+                <div id="card-ring-wrap" class="rank-ring-wrap rank-ring-card">
+                  <svg class="rank-svg-ring" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+                    <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="50" id="card-ring-arc" class="ring-fg" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                  </svg>
+                  <div class="rank-ring-center">
+                    <span id="card-rank-grade" class="res-grade-letter res-grade-card">S</span>
+                    <span id="card-total-score" class="res-grade-pct mono-num">0%</span>
+                  </div>
+                </div>
+
+                <div class="collector-pts-block">
+                  <div class="res-points-row">
+                    <strong id="card-total-points" class="res-big-points mono-num">000,000</strong>
+                    <span class="res-pts-unit">POIN</span>
+                  </div>
+                  <div class="res-chips">
+                    <span id="card-persona-tag" class="res-chip-gold">JAGOAN GERAK</span>
+                    <span id="card-max-combo-chip" class="res-chip-cyan mono-num">KOMPAK 0x</span>
+                  </div>
+                </div>
+              </div>
+
+              <p id="card-tier-quote" class="collector-quote">Bip bip! Hebat sekali sudah aktif bergerak bersama Billy!</p>
+            </div>
+          </div>
+
+          <div class="collector-perf-divider" aria-hidden="true"></div>
+
+          <div class="mini-metrics-strip collector-mini-metrics">
+            <div class="mini-metric" data-accent="cyan">
+              <div class="mm-top"><span>GERAK</span><strong id="card-motion-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="card-motion-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="magenta">
+              <div class="mm-top"><span>MISI LAGU</span><strong id="card-mission-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="card-mission-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="lime">
+              <div class="mm-top"><span>NYANYI</span><strong id="card-vocal-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="card-vocal-bar" class="mm-fill"></div></div>
+            </div>
+            <div class="mini-metric" data-accent="gold">
+              <div class="mm-top"><span>SEMANGAT</span><strong id="card-combo-score" class="mono-num">0%</strong></div>
+              <div class="mm-track"><div id="card-combo-bar" class="mm-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="collector-card-foot">
+            <span class="collector-foot-note mono-num">KARTU BINTANG AYO GERAK · BILLBOT KIDS MUSIC (@BillBotKids)</span>
+            <div class="collector-barcode" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <div id="res-squad-podium" class="res-squad-podium" hidden>
+          <p class="section-eyebrow">PERINGKAT MAIN BARENG TEMAN</p>
+          <ol id="res-squad-list" class="res-squad-list"></ol>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="download-ticket-btn" class="btn-pro btn-pro-start">
+            SIMPAN KARTU BINTANG (PNG)
+          </button>
+          <button type="button" id="replay-reveal-btn" class="btn-pro btn-pro-ghost">
+            ULANG ANIMASI
+          </button>
+          <button type="button" id="replay-song-btn" class="btn-pro btn-pro-cyan">
+            MAIN LAGI!
+          </button>
+          <button type="button" id="back-lobby-btn" class="btn-pro btn-pro-ghost">
+            PILIH LAGU LAIN
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================== MAIN BARENG TEMAN / ROOM DIALOG ===================== -->
+  <dialog id="room-dialog" class="pro-dialog room-dialog" closedby="any" aria-labelledby="room-dialog-title">
+    <div class="pro-dialog-head">
+      <div>
+        <p class="section-eyebrow">MAIN BARENG · SINKRON MULTI-LAYAR</p>
+        <h2 id="room-dialog-title" class="pro-dialog-title">AYO GERAK BARENG TEMAN!</h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Tutup panel Main Bareng">&#10005;</button>
+      </form>
+    </div>
+
+    <div class="pro-dialog-body">
+      <div id="room-setup-panel" class="room-setup-grid">
+        <div class="room-option-card room-option-host">
+          <span class="room-opt-kicker">BUAT ROOM</span>
+          <h3 class="room-opt-title">JADI PEMIMPIN LAGU</h3>
+          <p class="room-opt-desc">
+            Kamu pilih lagu &amp; tekan <strong>MULAI AYO GERAK!</strong> — layar semua teman ikut mulai bareng!
+          </p>
+          <button type="button" id="create-room-btn" class="btn-pro btn-pro-start btn-full">
+            BUAT ROOM SEKARANG
+          </button>
+        </div>
+
+        <div class="room-option-card room-option-join">
+          <span class="room-opt-kicker">GABUNG TEMAN</span>
+          <h3 class="room-opt-title">MASUKKAN KODE ROOM</h3>
+          <p class="room-opt-desc">
+            Punya kode room dari teman atau guru? Ketik 4 huruf kodenya di bawah untuk langsung gabung!
+          </p>
+          <div class="room-join-row">
+            <label for="room-code-input" class="visually-hidden">Kode Room</label>
+            <input
+              id="room-code-input"
+              type="text"
+              class="room-code-input mono-num"
+              maxlength="6"
+              placeholder="CONTOH: 7K9P"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" id="join-room-btn" class="btn-pro btn-pro-cyan">GABUNG &rsaquo;</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="room-active-panel" class="room-active-panel" hidden>
+        <div class="room-banner-card">
+          <div>
+            <span id="room-role-badge" class="room-role-badge mono-num">HOST</span>
+            <p class="room-code-caption">KODE ROOM KAMU</p>
+            <strong id="room-code-display" class="room-code-big mono-num">----</strong>
+          </div>
+          <div class="room-share-actions">
+            <button type="button" id="copy-room-link-btn" class="btn-pro btn-pro-cyan">
+              SALIN LINK UNDANGAN
+            </button>
+            <button type="button" id="copy-room-code-btn" class="btn-pro btn-pro-ghost">
+              SALIN KODE
+            </button>
+          </div>
+        </div>
+
+        <div class="room-sync-stage-bar">
+          <span class="room-sync-label mono-num">LAGU AKTIF</span>
+          <strong id="room-stage-label" class="room-sync-title">Merah Stop, Hijau Jalan! · @BillBotKids</strong>
+        </div>
+
+        <div class="room-roster-wrap">
+          <div class="room-roster-head">
+            <span class="section-eyebrow">TEMAN DI DALAM ROOM</span>
+            <span id="room-member-count" class="room-member-count mono-num">1 / 8 TEMAN</span>
+          </div>
+          <ul id="room-member-list" class="room-member-list"></ul>
+        </div>
+
+        <div class="room-active-foot">
+          <form method="dialog">
+            <button type="submit" class="btn-pro btn-pro-cyan">SIAP DI LOBBY</button>
+          </form>
+          <button type="button" id="leave-room-btn" class="btn-pro btn-pro-ghost">KELUAR ROOM</button>
+        </div>
+      </div>
+
+      <p id="room-status-note" class="room-status-note" aria-live="polite">
+        100% Peer-to-Peer langsung antar browser (gratis selamanya, tanpa server).
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
