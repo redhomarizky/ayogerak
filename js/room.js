@@ -1,14 +1,4 @@
-/**
- * ARMY STAGE LIVE — Ultra-Lightweight Peer-to-Peer Watch Party Engine (100% GitHub Pages / Zero Server)
- *
- * Uses WebRTC DataChannels via PeerJS (lazy-loaded ONLY when the user opens Watch Party or joins a ?room= link)
- * so solo players have 0 KB overhead and zero external connections.
- *
- * Star Topology:
- *   - 1 Host (peerId: `armystage-room-<CODE>`) + up to 7 Friends (OT7+ Squad)
- *   - Syncs: Stage Selection (preset & Custom YouTube URL), Squad Roster, Concert Start,
- *            YouTube Playback Timestamp drift correction, Live Scores/Combos/Ranks, and Cheer bursts.
- */
+// Ayo Gerak! Host and up to seven guests exchange game events through PeerJS.
 
 const PEERJS_CDNS = [
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
@@ -16,7 +6,7 @@ const PEERJS_CDNS = [
 ];
 
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const PEER_PREFIX = 'armystage-room-';
+const PEER_PREFIX = 'ayogerak-v2-';
 const MAX_ROOM_MEMBERS = 8;
 
 let peerScriptPromise = null;
@@ -134,8 +124,8 @@ export class ConcertRoomManager {
   _makeMember(id, profile, isHost) {
     return {
       id,
-      name: (profile?.name || 'ARMY +62').trim().slice(0, 20) || 'ARMY +62',
-      bias: profile?.bias || 'OT7',
+      name: String(profile?.name || 'Bintang').trim().slice(0, 20) || 'Bintang',
+      bias: profile?.bias || 'Billy',
       ready: Boolean(profile?.ready),
       isHost: Boolean(isHost),
       points: 0,
@@ -152,7 +142,7 @@ export class ConcertRoomManager {
     this.status = 'connecting';
     this.role = 'host';
     this.currentSong = currentSong ? { ...currentSong } : null;
-    this._emitState('Menyiapkan room Watch Party...');
+    this._emitState('Menyiapkan room main bersama...');
 
     const PeerCtor = await loadPeerJsSdk();
 
@@ -199,7 +189,7 @@ export class ConcertRoomManager {
           this.status = 'error';
           this.role = null;
           this._emitState('Gagal membuat room. Pastikan internet stabil.');
-          reject(new Error(err.message || 'Gagal membuka room Watch Party.'));
+          reject(new Error(err.message || 'Gagal membuka room main bersama.'));
         }
       });
     });
@@ -243,6 +233,11 @@ export class ConcertRoomManager {
   _handleHostMessage(conn, msg) {
     switch (msg.type) {
       case 'hello': {
+        if(this.members.size >= MAX_ROOM_MEMBERS && !this.members.has(conn.peer)){
+          conn.send({type:'room_full'});
+          setTimeout(()=>conn.close(),250);
+          return;
+        }
         const member = this._makeMember(conn.peer, msg.profile, false);
         this.members.set(conn.peer, member);
         this._broadcastRoomState(`${member.name} (${member.bias}) bergabung ke room!`);
@@ -259,7 +254,7 @@ export class ConcertRoomManager {
       case 'profile_update': {
         const existing = this.members.get(conn.peer);
         if (existing) {
-          existing.name = (msg.profile?.name || existing.name).trim().slice(0, 20) || existing.name;
+          existing.name = String(msg.profile?.name || existing.name).trim().slice(0, 20) || existing.name;
           existing.bias = msg.profile?.bias || existing.bias;
           existing.ready = Boolean(msg.profile?.ready);
           this._broadcastRoomState();
@@ -282,9 +277,9 @@ export class ConcertRoomManager {
         const sender = this.members.get(conn.peer);
         const payload = {
           type: 'cheer',
-          senderName: sender?.name || msg.senderName || 'ARMY',
-          senderBias: sender?.bias || 'OT7',
-          text: String(msg.text || 'BORAHAE!').slice(0, 24)
+          senderName: sender?.name || msg.senderName || 'Pemain',
+          senderBias: sender?.bias || 'Billy',
+          text: String(msg.text || 'Semangat!').slice(0, 24)
         };
         this._broadcastToGuests(payload);
         this.cb.onCheer?.(payload);
@@ -311,6 +306,7 @@ export class ConcertRoomManager {
 
     return new Promise((resolve, reject) => {
       const peer = new PeerCtor(undefined, { debug: 0 });
+      this.peer = peer;
       let settled = false;
 
       const timeout = setTimeout(() => {
@@ -342,6 +338,7 @@ export class ConcertRoomManager {
         });
 
         const handleHostClose = () => {
+          if (peer !== this.peer) return;
           if (!settled) {
             settled = true;
             clearTimeout(timeout);
@@ -376,12 +373,12 @@ export class ConcertRoomManager {
     switch (msg.type) {
       case 'room_full': {
         this.leaveRoom(true);
-        this._emitState('Room sudah penuh (maksimal 8 ARMY).');
+        this._emitState('Room sudah penuh (maksimal 8 pemain).');
         break;
       }
       case 'room_state': {
         this.members.clear();
-        (msg.members || []).forEach((m) => this.members.set(m.id, m));
+        if(Array.isArray(msg.members)) msg.members.slice(0,MAX_ROOM_MEMBERS).forEach(m => { if(m?.id) this.members.set(m.id,m); });
         if (msg.song) {
           this.currentSong = msg.song;
           this.cb.onSongSync?.(msg.song);
@@ -408,7 +405,7 @@ export class ConcertRoomManager {
       }
       case 'squad_scores': {
         this.members.clear();
-        (msg.members || []).forEach((m) => this.members.set(m.id, m));
+        if(Array.isArray(msg.members)) msg.members.slice(0,MAX_ROOM_MEMBERS).forEach(m => { if(m?.id) this.members.set(m.id,m); });
         this.cb.onSquadUpdate?.(this.getMemberList());
         break;
       }
@@ -438,7 +435,7 @@ export class ConcertRoomManager {
       difficulty: song.difficulty,
       diffLabel: song.diffLabel,
       durationHint: song.durationHint,
-      isCustom: Boolean(song.isCustom)
+      isCustom: Boolean(song.isCustom), routine: song.routine
     };
   }
 
@@ -515,8 +512,9 @@ export class ConcertRoomManager {
   broadcastClock(timeSec, playing = true) {
     if (!this.isHost() || !this.inConcert) return;
     const now = performance.now();
-    if (now - this.lastClockSentAt < 2400) return;
+    if (now - this.lastClockSentAt < 2400 && this.wasPlaying === playing) return;
     this.lastClockSentAt = now;
+    this.wasPlaying = playing;
     this.lastSyncTimeSec = timeSec;
     this._broadcastToGuests({ type: 'sync_clock', t: timeSec, playing });
   }
@@ -554,9 +552,9 @@ export class ConcertRoomManager {
     const me = this.members.get(this.selfId);
     const payload = {
       type: 'cheer',
-      senderName: me?.name || 'ARMY',
-      senderBias: me?.bias || 'OT7',
-      text: String(text || 'BORAHAE!').slice(0, 24)
+      senderName: me?.name || 'Pemain',
+      senderBias: me?.bias || 'Billy',
+      text: String(text || 'Semangat!').slice(0, 24)
     };
     if (this.isHost()) {
       this._broadcastToGuests(payload);
@@ -575,6 +573,8 @@ export class ConcertRoomManager {
 
   leaveRoom(silent = false) {
     this.inConcert = false;
+    const peer = this.peer;
+    this.peer = null;
     if (this.hostConn) {
       try { this.hostConn.close(); } catch { /* ignore */ }
       this.hostConn = null;
@@ -583,8 +583,8 @@ export class ConcertRoomManager {
       try { conn.close(); } catch { /* ignore */ }
     });
     this.guestConns.clear();
-    if (this.peer) {
-      try { this.peer.destroy(); } catch { /* ignore */ }
+    if (peer) {
+      try { peer.destroy(); } catch { /* ignore */ }
       this.peer = null;
     }
     this.members.clear();
@@ -597,3 +597,4 @@ export class ConcertRoomManager {
     }
   }
 }
+

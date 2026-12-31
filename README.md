@@ -1,14 +1,31 @@
-# AYO GERAK! — Game Gerak & Lagu Anak BillBot Kids
+# Ayo Gerak! bersama BillBot
 
-Game gerak tubuh & bernyanyi interaktif bernuansa anak-anak berbasis browser (**hands-free** lewat kamera & mikrofon, 100% lokal di perangkat) menggunakan video resmi dari channel **BillBot Kids Music (`@BillBotKids`)**:
+Game gerak dan lagu untuk dimainkan sendiri atau bersama keluarga dan kelas. Aplikasi web statis tanpa proses build. Semua jalur relatif sehingga folder dapat dilayani di /ayogerak/.
 
-1. **Merah Stop, Hijau Jalan!** (`8t9xKb9d7po`) — Membaca gerakan *jalan di tempat*, *berhenti/diam saat lampu merah STOP!*, dan *tengok kiri-kanan*!
-2. **Tarian Patung (Freeze Dance)** (`c6rArLwZBLo`) — Membaca *menari bebas*, *diam mematung saat musik berhenti*, *goyang robot*, dan *lompat ceria*!
-3. **Lompat Hitung 1–10** (`lreqRpyTBT4`) — Membaca *lari pemanasan*, *ayun kiri-kanan*, *lompat tinggi*, dan *suara menjawab kuis angka 4 & 8*!
-4. **Lagu ABC A–Z Sambil Menari** (`62b0lJre6HE`) — Membaca *bernyanyi A–Z*, *ayun tangan*, *lompat semangat*, dan *pose bintang*!
+## Menjalankan
 
-## Fitur Utama
-- **Deteksi Gerakan Asli Sesuai Lagu:** Diam Patung (*stillness*), Lompat/Angkat Tangan (*top zone*), Ayun/Tengok Kiri-Kanan (*wave*), Jalan/Menari Aktif (*full motion*), dan Nyanyi/Jawab Kuis (*vocal 180–3200 Hz*).
-- **100% Aman untuk Anak:** Video kamera diproses lokal di browser dan tidak pernah dikirim ke server; tersedia **Mode Siluet** untuk privasi ekstra.
-- **Kartu Bintang Ayo Gerak (PNG):** Foto kenang-kenangan ceria yang bisa diunduh di akhir lagu.
-- **Main Bareng Teman / Kelas:** Mode Watch Party P2P hingga 8 layar untuk keluarga atau kelas PAUD/TK.
+Gunakan server HTTP lokal dari folder ini, misalnya `python -m http.server 4188 --bind 127.0.0.1`, lalu buka [Ayo Gerak!](http://127.0.0.1:4188/). Di hosting gunakan HTTPS, sertakan folder assets dan js, serta berkas katalog.json. Modul JavaScript, kamera, dan pemutar YouTube membutuhkan alamat situs yang sesuai. Hindari membuka index.html langsung dari File Explorer.
+
+## Memilih video
+
+- Delapan video awal terdiri dari empat lagu BillBot Kids Music, dua video Danny Go!, satu Scratch Garden, dan satu Yoga Guppy. Katalog utama ada di `js/catalog.js`. Tautan diambil dari aplikasi lama dan bagian 02 panduan dance interaktif milik pengelola. The Kiboomers tersedia di daftar rujukan. Panduan hanya mencantumkan tautan channel tersebut.
+- Di **Tambah Lagu** orang tua atau guru dapat menempelkan hingga 20 tautan video YouTube, satu per baris. Gunakan tautan video individual, bukan URL channel atau playlist. Judul dan channel diminta melalui YouTube oEmbed. Bila dibutuhkan, isi judul satu video atau tentukan satu nama channel untuk semua tautan yang ditambahkan bersama.
+- Periksa isi video sebelum anak bermain. Pilihan lagu tidak otomatis mengikuti unggahan baru di channel. Gambar kartu merupakan ilustrasi BillBot dan nama channel menunjukkan pembuat video. Video YouTube tetap berada di pemutar YouTube. Internet, izin pemilik video, lokasi dan pengaturan browser dapat memengaruhi pemutaran.
+- **Video lokal** memutar file yang dipilih di perangkat sendiri. File hanya tersedia selama tab terbuka dan tidak dibagikan ke ruang.
+- Favorit, bintang, pengaturan dan tautan tambahan disimpan di browser ini. Hapus lagu tambahan dengan ikon tempat sampah pada kartunya. Data browser dapat hilang bila dihapus atau bila memakai mode privat.
+
+## Menyiapkan katalog untuk semua pengunjung
+
+1. Tambahkan dan periksa video pilihan di browser. Tekan ikon roda gigi, buka **Katalog untuk pengelola**, lalu klik **Unduh katalog.json**.
+2. Tinjau berkas hasil unduhan. Ganti `katalog.json` di folder situs dengan berkas itu sebelum menerbitkan versi baru. Ekspor menyertakan tambahan publik yang sudah ada dan lagu YouTube tambahan dari browser ini. Video lokal dan data pemain tidak diekspor.
+3. Untuk menghapus video tambahan dari katalog publik, hapus objeknya di `katalog.json`. Pertahankan bentuk larik JSON, misalnya `[]` bila kosong. Tombol ekspor hanya mengunduh berkas. Hanya pemilik hosting yang bisa menerbitkan perubahan.
+
+Setiap entri tambahan menggunakan videoId (11 karakter), title, channel dan routine. Nilai routine yang tersedia adalah follow, mix, calm, atau freeze. Gunakan follow bila videonya sudah memberi instruksi gerak.
+
+## Cara bermain dan data
+
+- Pilih lagu dari kartu atau gunakan **Mulai Main** untuk lagu pertama sesuai filter. Pilih kamera bila ingin bintang otomatis. Mikrofon hanya diperlukan bila ingin mencoba deteksi suara pada tantangan nyanyi. Mode siluet aktif secara bawaan. Pengambilan foto kartu perlu dipilih sebelum setiap permainan.
+- Empat lagu BillBot memakai waktu gerak dari `js/songs.js`. Video dance lain menggunakan pemandu di video dan satu kesempatan bintang tiap sekitar 12 detik. Pilihan lain menghasilkan urutan gerak berdasarkan durasi. Panduan otomatis tidak menganalisis lirik atau ketukan. Waktu permainan mengikuti pemutar saat dijeda atau digeser.
+- Kamera mengukur perubahan piksel seluruh gambar, area atas, sisi dan keadaan diam. Mikrofon mengukur tingkat suara. Ini perkiraan aktivitas, bukan pemeriksaan anatomi, pengenalan wajah atau verifikasi kata. Kamera dan mikrofon diproses di perangkat. Foto opsional berada di memori untuk Kartu Bintang dan baru menjadi berkas saat diunduh. Tanpa kamera, anak atau pendamping bisa menekan **Sudah ikut!** atau spasi. Setiap ronde menghasilkan paling banyak satu bintang.
+- **Main Bareng** memakai PeerJS dan WebRTC untuk maksimal delapan layar. Pemimpin membagikan kode atau tautan secara pribadi. Tamu mengonfirmasi sebelum memutar video. Perangkat bertukar nama panggilan, informasi lagu, waktu dan skor. Video kamera, foto dan suara mikrofon tidak dikirim ke ruang. Jaringan tertentu memblokir sambungan antarpemain.
+- Logo asli bersumber dari aset BillBot milik pengelola. Ilustrasi memakai referensi visual Awas Lantai Lava. Lihat `assets/illustrations.md` untuk prompt. Lisensi font Fredoka dan Nunito disertakan di `assets/fonts`.

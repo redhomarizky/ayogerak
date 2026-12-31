@@ -71,7 +71,7 @@ export class ConcertSensorEngine {
     this.selectedCharId = charId || 'billy';
   }
 
-  async enableDevices(videoElement) {
+  async enableDevices(videoElement, {camera = true, mic = false} = {}) {
     this.videoEl = videoElement;
     this.stopDevices();
 
@@ -79,42 +79,23 @@ export class ConcertSensorEngine {
       throw new Error('Browser tidak mendukung kamera/mikrofon atau halaman belum di HTTPS/localhost.');
     }
 
-    let stream = null;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 320 },
-          height: { ideal: 240 },
-          frameRate: { ideal: 24, max: 30 },
-          facingMode: 'user'
-        },
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: false
-        }
-      });
-    } catch {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
-          audio: false
-        });
-      } catch {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: false,
-          audio: { echoCancellation: true, noiseSuppression: true }
-        });
-      }
+    const request = this.generation;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: camera ? {width: {ideal:320},height:{ideal:240},facingMode:"user",frameRate:{ideal:24,max:30}} : false,
+      audio: mic ? {echoCancellation:true,noiseSuppression:true,autoGainControl:false} : false
+    });
+    if (request !== this.generation) {
+      stream.getTracks().forEach(t => t.stop());
+      throw new Error("Permintaan dibatalkan.");
     }
-
     this.stream = stream;
     this.hasCamera = stream.getVideoTracks().length > 0;
     this.hasMic = stream.getAudioTracks().length > 0;
 
     if (this.hasCamera && this.videoEl) {
       this.videoEl.srcObject = stream;
-      await this.videoEl.play().catch(() => {});
+      await this.videoEl.play();
+      if (request !== this.generation) return;
     }
 
     if (this.hasMic) {
@@ -123,6 +104,7 @@ export class ConcertSensorEngine {
       if (this.audioCtx.state === 'suspended') {
         await this.audioCtx.resume().catch(() => {});
       }
+      if (request !== this.generation) return;
       const source = this.audioCtx.createMediaStreamSource(stream);
       this.analyser = this.audioCtx.createAnalyser();
       this.analyser.fftSize = 512;
@@ -138,6 +120,13 @@ export class ConcertSensorEngine {
   }
 
   stopDevices() {
+    this.generation = (this.generation || 0) + 1;
+    this.running = false;
+    cancelAnimationFrame(this.rafId);
+    if (this.videoEl && this.videoEl.srcObject === this.stream) this.videoEl.srcObject = null;
+    this.swayHistory = [];
+    this.motionMap.fill(0);
+    this.targetCanvas = null;
     if (this.stream) {
       this.stream.getTracks().forEach((track) => track.stop());
       this.stream = null;
@@ -684,3 +673,4 @@ export class ConcertSensorEngine {
     return out.toDataURL('image/png');
   }
 }
+

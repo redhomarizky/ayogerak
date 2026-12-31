@@ -1,24 +1,3 @@
-/**
- * AYO GERAK! — BillBot Kids Interactive Movement & Song Data
- * Official @BillBotKids YouTube videos (excluding "Bila Hatimu Senang"),
- * with real song-synced movement cues:
- *   - dance     : Gerak aktif / lari di tempat / menari bebas
- *   - freeze    : DIAM SEPERTI PATUNG! / LAMPU MERAH STOP! (detects stillness)
- *   - jump      : Lompat / angkat kedua tangan tinggi (detects upper zone)
- *   - wave      : Ayun kiri-kanan / tengok kiri-kanan / tepuk (detects sway)
- *   - sing      : Bernyanyi ceria (detects kid vocal / movement fallback)
- *   - chant     : Jawab kuis angka / huruf dengan suara lantang!
- *   - jumbotron : Pose Bintang Ceria untuk foto kenang-kenangan!
- */
-
-export const ARMY_BIASES = [
-  { id: 'billy', label: 'BILLY', fullName: 'Billy · Robot Biru', color: '#00B4FF' },
-  { id: 'siper', label: 'SI PER', fullName: 'Robot Hijau Si Per', color: '#22C55E' },
-  { id: 'roda', label: 'RODA UNGU', fullName: 'Robot Roda Ungu', color: '#8B5CF6' },
-  { id: 'anjing', label: 'ANJING PINK', fullName: 'Robot Anjing Pink', color: '#FF4D8D' },
-  { id: 'tim', label: 'TIM BILLBOT', fullName: 'Semua Robot BillBot!', color: '#FFB800' }
-];
-
 export const PRESET_CONCERTS = [
   {
     id: 'merah-stop-hijau-jalan',
@@ -84,7 +63,7 @@ export const PRESET_CONCERTS = [
     bpm: 122,
     difficulty: 3,
     diffLabel: 'AKTIF!',
-    durationHint: 194,
+    durationHint: 193,
     cues: [
       { start: 4, end: 16, type: 'dance', badge: 'PEMANASAN!', headline: 'LARI DI TEMPAT BERSAMA ANJING PINK!', subtext: 'Ayo pemanasan dulu! Lari-lari kecil di tempat sambil tersenyum!' },
       { start: 16, end: 31, type: 'wave', badge: 'REL ANGKA 1–10', headline: 'ANGKAT TANGAN & GOYANG SAMPING!', subtext: 'Ayunkan tangan kiri & kanan sambil menghitung 1 sampai 10!' },
@@ -107,7 +86,7 @@ export const PRESET_CONCERTS = [
     bpm: 118,
     difficulty: 2,
     diffLabel: 'CERIA!',
-    durationHint: 225,
+    durationHint: 224,
     cues: [
       { start: 6, end: 22, type: 'dance', badge: 'AYO BERGERAK!', headline: 'SIAPKAN LANGKAH · PETUALANGAN ABC!', subtext: 'Ayo melangkah di tempat dan gerak ceria menyambut huruf A–Z!' },
       { start: 24, end: 48, type: 'sing', badge: 'HURUF A–H', headline: 'NYANYI A, B, C, D, E, F, G, H!', subtext: 'Ikut bernyanyi huruf A sampai H dengan suara ceria!' },
@@ -133,6 +112,7 @@ export function parseYouTubeVideoId(rawInput) {
 
   try {
     const url = new URL(input.startsWith('http') ? input : `https://${input}`);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
     const host = url.hostname.replace(/^www\./, '');
     if (host === 'youtu.be') {
       const id = url.pathname.split('/').filter(Boolean)[0];
@@ -153,86 +133,4 @@ export function parseYouTubeVideoId(rawInput) {
   return null;
 }
 
-export function generateDynamicCues(durationSec) {
-  const total = Math.max(60, Math.min(durationSec || 180, 900));
-  const templates = [
-    { type: 'dance', badge: 'AYO GERAK!', headline: 'MENARI CERIA BERSAMA BILLY!', subtext: 'Gerakkan tangan dan badanmu bebas mengikuti musik!' },
-    { type: 'wave', badge: 'AYUN TANGAN', headline: 'GOYANG KIRI & KANAN!', subtext: 'Ayunkan tangan ke kiri dan ke kanan secara kompak!' },
-    { type: 'jump', badge: 'LOMPAT TINGGI!', headline: 'ANGKAT TANGAN & LOMPAT!', subtext: 'Angkat kedua tangan tinggi di zona atas kamera!' },
-    { type: 'freeze', badge: 'PATUNG! 🧊', headline: 'STOP! DIAM SEPERTI PATUNG!', subtext: 'Tahan badanmu diam tidak bergerak selama beberapa detik!' },
-    { type: 'sing', badge: 'NYANYI CERIA', headline: 'AYO BERNYANYI BERSAMA!', subtext: 'Keluarkan suara ceriamu ikut menyanyikan lagunya!' },
-    { type: 'jumbotron', badge: 'FOTO BINTANG!', headline: 'SENYUM & POSE LUCU!', subtext: 'Tahan pose terbaikmu untuk Kartu Bintang Ayo Gerak!' }
-  ];
 
-  const cues = [];
-  const count = Math.min(templates.length, Math.max(4, Math.floor(total / 25)));
-  const usableStart = 8;
-  const usableEnd = Math.max(usableStart + 30, total - 10);
-  const step = (usableEnd - usableStart) / count;
-
-  for (let i = 0; i < count; i++) {
-    const tpl = templates[i % templates.length];
-    const start = Math.round(usableStart + i * step);
-    const len = tpl.type === 'jumbotron' ? 8 : tpl.type === 'freeze' ? 7 : Math.min(16, Math.max(10, Math.round(step * 0.62)));
-    cues.push({
-      start,
-      end: Math.min(Math.round(total - 2), start + len),
-      ...tpl
-    });
-  }
-  return cues;
-}
-
-/**
- * Positive, kid-friendly Star Rank Grade from 0..100 score.
- */
-export function getRankGrade(score) {
-  if (score >= 92) return { grade: 'S+', label: 'BINTANG SUPER · JUARA BILLBOT!', color: '#FF4D8D' };
-  if (score >= 80) return { grade: 'S', label: 'HEBAT SEKALI · JAGOAN GERAK!', color: '#00B4FF' };
-  if (score >= 65) return { grade: 'A', label: 'KEREN! · PENARI ROBOT PINTAR!', color: '#FFB800' };
-  if (score >= 45) return { grade: 'B', label: 'ASIK! · TEMAN BAIK BILLY!', color: '#22C55E' };
-  if (score >= 20) return { grade: 'C', label: 'SEMANGAT! · ADIK CERIA AKTIF!', color: '#8B5CF6' };
-  return { grade: '★', label: 'AYO COBA LAGI · PEMANASAN SERU!', color: '#FF7A00' };
-}
-
-export function evaluateArmyTier(totalScore, breakdown) {
-  const rank = getRankGrade(totalScore);
-  let title;
-  let quote;
-
-  if (totalScore >= 92) {
-    title = 'JUARA BINTANG BILLBOT!';
-    quote = 'Bip bip! WOW HEBAT SEKALI! Gerakan, patung, lompatan, dan nyanyianmu super kompak bersama Billy dan teman-teman robot!';
-  } else if (totalScore >= 80) {
-    title = 'JAGOAN GERAK CERIA!';
-    quote = 'Keren banget! Kamu aktif bergerak, cepat tanggap saat berhenti, dan semangat bernyanyi sepanjang lagu!';
-  } else if (totalScore >= 65) {
-    title = 'PENARI ROBOT PINTAR!';
-    quote = 'Bagus sekali! Kamu sudah mengikuti gerakan Billy dengan asik. Yuk main satu lagu lagi untuk dapat Bintang Super!';
-  } else if (totalScore >= 45) {
-    title = 'TEMAN BAIK BILLY!';
-    quote = 'Asik! Gerakanmu sudah mulai kompak. Coba lompat lebih tinggi dan diam saat lampu merah/patung ya!';
-  } else if (totalScore >= 20) {
-    title = 'ADIK CERIA AKTIF!';
-    quote = 'Semangat terus ya! Ikuti gambar gerakan di kiri bawah supaya bintangmu makin banyak!';
-  } else {
-    title = 'PEMANASAN SERU!';
-    quote = 'Halo teman baru Billy! Yuk berdiri di depan kamera lalu gerak, lompat, dan bernyanyi bersama!';
-  }
-
-  const { motion, mission, vocal, combo } = breakdown;
-  let persona = 'BINTANG SERBA BISA';
-  if (totalScore < 20) {
-    persona = 'TEMAN BARU BILLY';
-  } else if (vocal >= motion + 12 && vocal >= mission + 8) {
-    persona = 'PENYANYI CILIK CERIA';
-  } else if (motion >= vocal + 12 && motion >= 55) {
-    persona = 'JAGOAN LOMPAT & TARI';
-  } else if (mission >= 70 && mission >= motion) {
-    persona = 'PATUNG & MISI SUPER';
-  } else if (combo >= 70) {
-    persona = 'ENERGI ROBOT PENUH';
-  }
-
-  return { ...rank, title, quote, persona };
-}
