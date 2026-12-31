@@ -1,5 +1,5 @@
-/* ==========================================================================
-   ARMY STAGE LIVE — Pro Rhythm & Dance Game Design System
+﻿/* ==========================================================================
+   ARMY STAGE LIVE â€” Pro Rhythm & Dance Game Design System
    Grounded in Just Dance 2024/2025, Rhythm Hive, Dance Central 3 & DJMAX:
    - Deep Cosmic Navy/Indigo Lobby (#080B1A -> #121836)
    - Full-Bleed 16:9 Stage Cards + Boxless Metadata Rows
@@ -21,7 +21,7 @@
   --ink-primary: #ffffff;
   --ink-muted: #9aa7cc;
 
-  /* Signature Rhythm Game Accents (Just Dance × Rhythm Hive) */
+  /* Signature Rhythm Game Accents (Just Dance Ã— Rhythm Hive) */
   --neon-magenta: #ff2d8b;
   --neon-cyan: #2ce8ff;
   --neon-lime: #4cff72;
@@ -1241,7 +1241,7 @@ input {
   box-shadow: inset 0 0 95px rgba(255, 45, 139, 0.45);
 }
 
-/* 100% TRANSPARENT FLOATING TOP HUD (RHYTHM HIVE × JUST DANCE) */
+/* 100% TRANSPARENT FLOATING TOP HUD (RHYTHM HIVE Ã— JUST DANCE) */
 .arena-hud-overlay {
   position: absolute;
   inset-block-start: 0;
@@ -1310,7 +1310,7 @@ input {
   min-inline-size: 0;
 }
 
-/* Slim Slanted Transparent Progress Gauge (Rhythm Hive × Fortnite Festival) */
+/* Slim Slanted Transparent Progress Gauge (Rhythm Hive Ã— Fortnite Festival) */
 .pro-bar-track {
   position: relative;
   block-size: 11px;
@@ -1444,7 +1444,7 @@ input {
   background: var(--neon-magenta);
 }
 
-/* ===================== BOXLESS KINETIC JUDGMENT & COMBO (JUST DANCE × RHYTHM HIVE) ===================== */
+/* ===================== BOXLESS KINETIC JUDGMENT & COMBO (JUST DANCE Ã— RHYTHM HIVE) ===================== */
 .spark-layer {
   position: absolute;
   inset: 0;
@@ -2057,7 +2057,7 @@ kbd {
   background: rgba(255, 255, 255, 0.14);
 }
 
-/* ===================== PRO DARK DIALOGS (DJMAX × RHYTHM HIVE) ===================== */
+/* ===================== PRO DARK DIALOGS (DJMAX Ã— RHYTHM HIVE) ===================== */
 dialog.pro-dialog {
   padding: 0;
   border: 1px solid rgba(44, 232, 255, 0.35);
@@ -2744,7 +2744,7 @@ dialog::backdrop {
   opacity: 1;
 }
 
-/* Pure Text Rubber-Stamp (NO box border — ink typography only!) */
+/* Pure Text Rubber-Stamp (NO box border â€” ink typography only!) */
 .stamp-ink-text {
   font-family: var(--font-display);
   font-style: italic;
@@ -3218,7 +3218,7 @@ dialog::backdrop {
 .sm-lightstick { transform-origin: 50% 88%; }
 .sm-eq { transform-origin: 50% 100%; }
 
-/* Frame 1: Lights Out · Purple Ocean Begins Twinkling */
+/* Frame 1: Lights Out Â· Purple Ocean Begins Twinkling */
 .sm-wash { opacity: 0.22; }
 .sm-ocean-a { opacity: 0.6; }
 .sm-ocean-b { opacity: 0.12; }
@@ -3230,7 +3230,7 @@ dialog::backdrop {
 .sm-orb-halo { opacity: 0; }
 .sm-orb-ring { opacity: 0; }
 
-/* Frame 2: Purple Ocean Awakens · Wave Left + Odd Crowd Pops */
+/* Frame 2: Purple Ocean Awakens Â· Wave Left + Odd Crowd Pops */
 .stopmotion-overlay[data-frame="2"] .sm-wash { opacity: 0.52; }
 .stopmotion-overlay[data-frame="2"] .sm-ocean-a { opacity: 0.25; }
 .stopmotion-overlay[data-frame="2"] .sm-ocean-b { opacity: 0.95; transform: scale(1.1); }
@@ -3247,7 +3247,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="2"] .sm-crowd-odd { opacity: 0.92; transform: translateY(6px); }
 .stopmotion-overlay[data-frame="2"] .sm-burst-lines { opacity: 0.8; transform: rotate(-10deg); }
 
-/* Frame 3: Make Some Noise · Wave Right + Even Crowd Jumps */
+/* Frame 3: Make Some Noise Â· Wave Right + Even Crowd Jumps */
 .stopmotion-overlay[data-frame="3"] .sm-wash { opacity: 0.76; }
 .stopmotion-overlay[data-frame="3"] .sm-ocean-a { opacity: 1; transform: scale(1.14); }
 .stopmotion-overlay[data-frame="3"] .sm-ocean-b { opacity: 0.35; }
@@ -3264,7 +3264,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="3"] .sm-crowd-even { opacity: 1; transform: translateY(-6px); }
 .stopmotion-overlay[data-frame="3"] .sm-stars { opacity: 0.9; transform: rotate(16deg) scale(0.95); }
 
-/* Frame 4: GO!! All 7 Fans Leap Up · Full Laser Fan */
+/* Frame 4: GO!! All 7 Fans Leap Up Â· Full Laser Fan */
 .stopmotion-overlay[data-frame="4"] .sm-wash { opacity: 0.95; }
 .stopmotion-overlay[data-frame="4"] .sm-ocean-a,
 .stopmotion-overlay[data-frame="4"] .sm-ocean-b { opacity: 1; }
@@ -3279,7 +3279,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="4"] .sm-crowd-even { opacity: 1; transform: translateY(-8px) rotate(1.5deg); }
 .stopmotion-overlay[data-frame="4"] .sm-stars { opacity: 1; transform: rotate(-14deg) scale(1.16); }
 
-/* Frame 5: SEBERAPA · Neon Cyan Surge */
+/* Frame 5: SEBERAPA Â· Neon Cyan Surge */
 .stopmotion-overlay[data-frame="5"] {
   background: radial-gradient(circle at 50% 45%, #12284e 0%, #070a17 72%);
 }
@@ -3298,7 +3298,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="5"] .sm-crowd-even { opacity: 1; transform: translateY(-22px) rotate(-1.5deg); }
 .stopmotion-overlay[data-frame="5"] .sm-stars { opacity: 1; transform: rotate(22deg) scale(1.25); }
 
-/* Frame 6: ARMY · Hot Magenta Explosion */
+/* Frame 6: ARMY Â· Hot Magenta Explosion */
 .stopmotion-overlay[data-frame="6"] {
   background: radial-gradient(circle at 50% 45%, #321242 0%, #070a17 72%);
 }
@@ -3317,7 +3317,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="6"] .sm-crowd-even { opacity: 1; transform: translateY(-10px); }
 .stopmotion-overlay[data-frame="6"] .sm-stars { opacity: 1; transform: rotate(-20deg) scale(1.32); }
 
-/* Frame 7: KAH KAMU?! · Gold Stadium Overdrive */
+/* Frame 7: KAH KAMU?! Â· Gold Stadium Overdrive */
 .stopmotion-overlay[data-frame="7"] {
   background: radial-gradient(circle at 50% 45%, #34210c 0%, #070a17 72%);
 }
@@ -3335,7 +3335,7 @@ dialog::backdrop {
 .stopmotion-overlay[data-frame="7"] .sm-crowd-even { opacity: 1; transform: translateY(-26px); }
 .stopmotion-overlay[data-frame="7"] .sm-stars { opacity: 1; transform: rotate(30deg) scale(1.38); }
 
-/* Frame 8: ARMY STAGE LIVE · Epic Borahae Hero Lock-In */
+/* Frame 8: ARMY STAGE LIVE Â· Epic Borahae Hero Lock-In */
 .stopmotion-overlay[data-frame="8"] {
   background: radial-gradient(circle at 50% 45%, #26144c 0%, #070a17 72%);
 }
@@ -4950,22 +4950,22 @@ dialog.room-dialog {
 
 
 /* ==========================================================================
-   BILLBOT KIDS PLAYGROUND THEME OVERRIDE (BRIGHT, CHEERFUL, ROUNDED, KIDS!)
+   STUDIO LIVE AYO GERAK! — BILLBOT KIDS GLOSSY TV-STUDIO THEME
    ========================================================================== */
 
 body.kids-theme {
-  --bg-deep: #e8f7ff;
-  --bg-mid: #f4faff;
-  --surface-panel: #ffffff;
-  --surface-elevated: #fff9eb;
-  --border-subtle: rgba(0, 150, 220, 0.22);
-  --border-bright: rgba(0, 180, 255, 0.55);
+  --bg-deep: #3eb5f8;
+  --bg-mid: #5b9ef7;
+  --surface-panel: rgba(232, 245, 255, 0.9);
+  --surface-elevated: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.85);
+  --border-bright: #ffffff;
 
-  --ink-primary: #142850;
-  --ink-muted: #4b6587;
+  --ink-primary: #143366;
+  --ink-muted: #456791;
 
   --neon-magenta: #ff4d8d;
-  --neon-cyan: #00b4ff;
+  --neon-cyan: #0ea5e9;
   --neon-lime: #22c55e;
   --neon-gold: #ffb800;
   --neon-violet: #8b5cf6;
@@ -4975,282 +4975,958 @@ body.kids-theme {
   --font-sans: "Nunito", system-ui, sans-serif;
 
   color-scheme: light;
-  background: #e8f7ff;
-  color: #142850;
+  background: #48a7f8;
+  color: #143366;
 }
 
-body.kids-theme .lobby-shell {
+/* Only show rotate-phone prompt on touch mobile devices in portrait */
+@media (hover: hover) and (pointer: fine) {
+  body.kids-theme .rotate-overlay {
+    display: none !important;
+  }
+}
+
+/* ---- SKY-BLUE TO LAVENDER STUDIO BACKGROUND ---- */
+body.kids-theme .lobby-shell.studio-lobby {
+  min-block-size: 100dvh;
   background:
-    radial-gradient(circle at 12% 10%, rgba(255, 184, 0, 0.24), transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(255, 77, 141, 0.18), transparent 38%),
-    radial-gradient(circle at 50% 96%, rgba(34, 197, 94, 0.16), transparent 44%),
-    linear-gradient(180deg, #dff4ff 0%, #fff8eb 54%, #eef5ff 100%);
+    radial-gradient(circle at 10% 8%, rgba(255, 232, 130, 0.28), transparent 26%),
+    radial-gradient(circle at 92% 16%, rgba(196, 132, 252, 0.34), transparent 34%),
+    radial-gradient(circle at 82% 88%, rgba(139, 92, 246, 0.38), transparent 44%),
+    linear-gradient(118deg, #32b6f7 0%, #4fa5f8 48%, #7779f4 100%);
+  padding: 0.45rem clamp(0.75rem, 1.8vw, 1.4rem) 0.55rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.55rem;
 }
 
-body.kids-theme .site-header {
-  background: rgba(255, 255, 255, 0.88);
-  border-block-end: 3px solid rgba(0, 180, 255, 0.26);
-  box-shadow: 0 8px 24px rgba(20, 40, 80, 0.08);
+/* ---- TOP HEADER BAR ---- */
+body.kids-theme .site-header.studio-header {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0.15rem 0.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  max-inline-size: 1400px;
+  inline-size: 100%;
+  margin-inline: auto;
 }
 
-body.kids-theme .brand-slash {
-  border-radius: 999px;
-  background: linear-gradient(180deg, #00b4ff 0%, #ffb800 50%, #ff4d8d 100%);
-  transform: none;
+body.kids-theme .brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-body.kids-theme .brand-kicker {
-  color: #0284c7;
-  font-weight: 800;
+body.kids-theme .brand-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
 }
 
-body.kids-theme .brand-title {
-  color: #142850;
+body.kids-theme .brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+body.kids-theme .brand-title.brand-stacked {
+  margin: 0;
+  font-family: "Fredoka", system-ui, sans-serif;
   font-style: normal;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  line-height: 0.9;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 3px 0 #163268) drop-shadow(0 4px 10px rgba(15, 40, 95, 0.28));
 }
 
-body.kids-theme .brand-title span {
-  color: #ff4d8d;
-}
-
-body.kids-theme .player-id-strip {
-  background: #f0f9ff;
-  border: 2px solid #7dd3fc;
-  border-radius: 14px;
-}
-
-body.kids-theme .id-label {
-  color: #0284c7;
-  font-weight: 800;
-}
-
-body.kids-theme .id-input {
-  color: #142850;
-  font-weight: 800;
-}
-
-body.kids-theme .btn-pro {
-  border-radius: 14px;
-  font-style: normal;
+body.kids-theme .brand-line-top {
+  font-size: 1.55rem;
+  color: #ff6b9d;
+  -webkit-text-stroke: 2.2px #163268;
+  paint-order: stroke fill;
   letter-spacing: 0.04em;
 }
 
-body.kids-theme .btn-pro-start {
-  border-radius: 18px;
-  clip-path: none;
-  background: linear-gradient(100deg, #ff4d8d 0%, #ff7a00 48%, #ffb800 100%);
+body.kids-theme .brand-line-bot {
+  font-size: 1.75rem;
+  color: #ffd43b;
+  -webkit-text-stroke: 2.4px #163268;
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
+}
+
+body.kids-theme .brand-mascot {
+  flex: none;
+  filter: drop-shadow(0 3px 6px rgba(15, 40, 95, 0.28));
+}
+
+body.kids-theme .brand-kicker {
+  margin: 0.1rem 0 0;
   color: #ffffff;
-  box-shadow: 0 6px 0 #d93872, 0 12px 24px rgba(255, 77, 141, 0.28);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px rgba(15, 40, 95, 0.45);
 }
 
-body.kids-theme .btn-pro-start:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
+/* Center Segmented Mode Pill Bar */
+body.kids-theme .studio-mode-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: rgba(15, 60, 130, 0.26);
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 2px 6px rgba(10, 35, 85, 0.2);
 }
 
-body.kids-theme .btn-pro-outline {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 2px solid #38bdf8;
+body.kids-theme .mode-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
 
-body.kids-theme .btn-pro-outline:hover:not(:disabled) {
-  background: #bae6fd;
-  color: #0c4a6e;
+body.kids-theme .mode-tab-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+body.kids-theme .mode-tab-pill.is-active,
+body.kids-theme .mode-tab-pill[aria-expanded="true"] {
+  background: #ffffff;
+  color: #143366;
+  box-shadow: 0 3px 10px rgba(15, 40, 95, 0.2);
+}
+
+body.kids-theme .room-btn-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+/* Header Right Controls */
+body.kids-theme .header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+body.kids-theme .player-id-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: linear-gradient(180deg, #ffffff 0%, #ebf6ff 100%);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem 0.2rem 0.35rem;
+  box-shadow: 0 4px 0 rgba(22, 78, 150, 0.2), 0 6px 12px rgba(15, 40, 95, 0.16);
+}
+
+body.kids-theme .player-avatar-dot {
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  background: #fde68a;
+  border: 2px solid #f59e0b;
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+body.kids-theme .player-id-fields {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.02;
+}
+
+body.kids-theme .id-label {
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: #4f739f;
+}
+
+body.kids-theme .id-input {
+  inline-size: 92px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #143366;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+body.kids-theme .btn-pro {
+  border-radius: 999px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+body.kids-theme .btn-pro:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+body.kids-theme .btn-pro-white-pill {
+  min-block-size: 38px;
+  padding-inline: 0.9rem;
+  background: #ffffff;
+  color: #143366;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 0 rgba(22, 78, 150, 0.2);
+  font-size: 0.8rem;
+}
+
+body.kids-theme .btn-pro-orange-ico {
+  min-inline-size: 38px;
+  min-block-size: 38px;
+  padding-inline: 0.55rem;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #ffca3a 0%, #ff8c00 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 0 #c96400;
+  font-size: 1rem;
 }
 
 body.kids-theme .btn-pro-cyan {
-  background: #00b4ff;
+  background: linear-gradient(180deg, #38d9ff 0%, #0298e8 100%);
   color: #ffffff;
-  border-color: #0284c7;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 0 #026aa7;
+  text-shadow: 0 1px 2px rgba(6, 62, 102, 0.4);
 }
 
-body.kids-theme .btn-pro-cyan:hover:not(:disabled) {
-  background: #0284c7;
+body.kids-theme .btn-pro-room {
+  background: linear-gradient(180deg, #b57bff 0%, #8b3dff 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 3px 0 #5b1ec7;
 }
 
 body.kids-theme .btn-pro-ghost {
   background: #ffffff;
-  color: #334155;
-  border: 2px solid #cbd5e1;
+  color: #143366;
+  border: 2px solid #bae6fd;
 }
 
-body.kids-theme .btn-pro-ghost:hover:not(:disabled) {
-  border-color: #00b4ff;
-  color: #0369a1;
-}
-
-body.kids-theme .btn-pro-room {
-  background: linear-gradient(95deg, #8b5cf6, #00b4ff);
+/* Giant Glossy Golden-Orange CTA Button */
+body.kids-theme .btn-pro-start {
+  min-block-size: 56px;
+  border-radius: 999px;
+  clip-path: none;
+  font-size: 1.32rem;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb300 48%, #ff8800 100%);
   color: #ffffff;
-  border: 0;
+  border: 3px solid #fff7cc;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.65),
+    0 6px 0 #d96b00,
+    0 12px 26px rgba(15, 40, 95, 0.28);
+  text-shadow: 0 2px 3px rgba(145, 58, 0, 0.55);
 }
 
-body.kids-theme .prep-stage-card,
-body.kids-theme .stage-slider-dock,
-body.kids-theme .soundcheck-deck {
-  background: #ffffff;
-  border: 3px solid rgba(0, 180, 255, 0.26);
-  border-radius: 24px;
-  box-shadow: 0 12px 32px rgba(20, 40, 80, 0.08);
+/* ---- MAIN 2-COLUMN STUDIO GRID ---- */
+body.kids-theme .lobby-main.studio-grid {
+  max-inline-size: 1400px;
+  inline-size: 100%;
+  margin-inline: auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(320px, 1fr);
+  gap: 0.9rem;
+  align-items: start;
 }
 
-body.kids-theme .deck-hero {
-  border-radius: 18px;
+@media (max-width: 1040px) {
+  body.kids-theme .lobby-main.studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-body.kids-theme .deck-hero-info,
-body.kids-theme .deck-song-title,
-body.kids-theme .deck-song-stage {
+body.kids-theme .studio-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+/* ---- HUGE STUDIO LIVE CAMERA STAGE (LEFT TOP) ---- */
+body.kids-theme .studio-mirror-card {
+  position: relative;
+  border-radius: 26px;
+  padding: 0.55rem 0.75rem 0.65rem;
+  background:
+    radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.35), transparent 40%),
+    radial-gradient(circle at 88% 35%, rgba(192, 132, 252, 0.38), transparent 40%),
+    linear-gradient(180deg, #1b2e68 0%, #243b82 55%, #1d2c63 100%);
+  border: 3.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 32px rgba(15, 45, 110, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+body.kids-theme .studio-ribbon {
+  background: linear-gradient(90deg, #4f8dff 0%, #7c6bff 50%, #4f8dff 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  padding: 0.2rem 1.35rem;
+  box-shadow: 0 4px 12px rgba(15, 40, 110, 0.32);
+}
+
+body.kids-theme .studio-ribbon-title {
+  margin: 0;
   color: #ffffff;
-}
-
-body.kids-theme .prep-meta-bar {
-  background: #f8fcff;
-  border-top: 2px dashed rgba(0, 180, 255, 0.24);
-  border-radius: 0 0 20px 20px;
-}
-
-body.kids-theme .section-eyebrow,
-body.kids-theme .deck-subhead {
-  color: #0284c7;
+  font-family: "Fredoka", sans-serif;
   font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 4px rgba(15, 35, 95, 0.45);
 }
 
-body.kids-theme .prep-cue-tag {
-  background: #fff7ed;
-  color: #c2410c;
-  border: 1.5px solid #fdba74;
+body.kids-theme .studio-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.18rem 0.85rem;
   border-radius: 999px;
-  font-weight: 800;
+  background: rgba(255, 255, 255, 0.94);
+  color: #143366;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.74rem;
+  box-shadow: 0 3px 8px rgba(10, 28, 70, 0.2);
 }
 
-body.kids-theme .bias-rail-label {
-  color: #475569;
-  font-weight: 800;
-}
-
-body.kids-theme .bias-btn {
-  background: #f1f5f9;
-  color: #1e293b;
-  border: 2px solid #cbd5e1;
+body.kids-theme .sensor-pill {
   border-radius: 999px;
+  padding: 0.08rem 0.52rem;
+  font-size: 0.7rem;
   font-weight: 800;
 }
 
-body.kids-theme .bias-btn.is-active {
-  background: #00b4ff;
-  color: #ffffff;
-  border-color: #0284c7;
+body.kids-theme .sensor-pill.is-idle {
+  background: #e0f2fe;
+  color: #0284c7;
 }
 
-body.kids-theme .dock-tab-btn {
-  background: #f1f5f9;
-  color: #334155;
-  border: 2px solid #cbd5e1;
-  border-radius: 14px;
+body.kids-theme .sensor-pill.is-live {
+  background: #22c55e;
+  color: #ffffff;
 }
 
-body.kids-theme .dock-tab-btn.is-active {
-  background: #00b4ff;
+body.kids-theme .studio-status-sep {
+  color: #94a3b8;
+}
+
+body.kids-theme .studio-status-note {
+  color: #0284c7;
+}
+
+/* Marquee Glowing Camera Frame */
+body.kids-theme .studio-cam-frame {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 8.3;
+  max-block-size: 365px;
+  border-radius: 20px;
+  border: 5px solid transparent;
+  background:
+    linear-gradient(#122854, #122854) padding-box,
+    linear-gradient(135deg, #38bdf8 0%, #c084fc 50%, #ff6b9d 100%) border-box;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.34), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+body.kids-theme .studio-cam-frame .preview-placeholder {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.24), transparent 55%),
+    linear-gradient(180deg, #173b7a 0%, #0f254f 100%);
   color: #ffffff;
-  border-color: #0284c7;
+  gap: 0.45rem;
+  padding: 1rem;
+}
+
+body.kids-theme .studio-placeholder-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+body.kids-theme .studio-placeholder-title {
+  margin: 0;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+
+body.kids-theme .studio-placeholder-sub {
+  margin: 0 0 0.3rem;
+  max-inline-size: 46ch;
+  font-size: 0.82rem;
+  color: #cfe8ff;
+}
+
+body.kids-theme .studio-auto-foto-badge {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-start: 10px;
+  padding: 0.24rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #143366;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+/* Bottom Studio Controls Strip */
+body.kids-theme .studio-bottom-bar {
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+body.kids-theme .studio-ctrl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #143366;
+  border: 2px solid #bae6fd;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.76rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(15, 40, 100, 0.18);
+}
+
+body.kids-theme .studio-ctrl-pill:disabled {
+  opacity: 0.78;
+  color: #5b789c;
+  cursor: not-allowed;
+}
+
+body.kids-theme .studio-telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #fde047;
+  color: #78350f;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+body.kids-theme .studio-tel-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+body.kids-theme .studio-tel-mini .tel-track {
+  inline-size: 56px;
+  block-size: 8px;
+  background: rgba(120, 53, 15, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* ---- BOTTOM 4-CARD SONG PICKER (LEFT BOTTOM) ---- */
+body.kids-theme .studio-songs-dock {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+body.kids-theme .studio-songs-head,
+body.kids-theme .studio-char-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-end: 0.42rem;
+}
+
+body.kids-theme .studio-head-line {
+  flex: 1 1 auto;
+  block-size: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+body.kids-theme .studio-songs-title-btn {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 4px rgba(15, 40, 100, 0.38);
+  cursor: pointer;
+}
+
+body.kids-theme .studio-add-yt-btn {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #ff7eb3 0%, #ff4d8d 100%);
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 40, 100, 0.28);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+body.kids-theme .studio-add-yt-btn:hover {
+  transform: scale(1.1);
+  filter: brightness(1.08);
+}
+
+body.kids-theme .studio-songs-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 body.kids-theme .slider-arrow-btn {
-  background: #f0f9ff;
-  color: #0369a1;
-  border: 2px solid #7dd3fc;
-  border-radius: 12px;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #143366;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(15, 40, 100, 0.2);
 }
 
-body.kids-theme .song-card {
-  border-radius: 18px;
-  border: 3px solid #e2e8f0;
+body.kids-theme .stage-slider-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  overflow: visible;
+  padding: 2px;
+}
+
+@media (max-width: 900px) {
+  body.kids-theme .stage-slider-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+body.kids-theme .stage-tile {
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  box-shadow: 0 6px 14px rgba(15, 45, 110, 0.2);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+body.kids-theme .stage-tile:hover {
+  transform: translateY(-2px);
+}
+
+body.kids-theme .stage-tile[aria-checked="true"] {
+  border-color: #ffd43b;
+  box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.55), 0 10px 20px rgba(15, 45, 110, 0.26);
+}
+
+body.kids-theme .stage-tile .tile-media {
+  position: relative;
+  aspect-ratio: 16 / 9.2;
+  overflow: hidden;
   background: #0f2547;
-  color: #ffffff;
 }
 
-body.kids-theme .song-card.is-selected {
-  border-color: #ffb800;
-  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.35), 0 10px 22px rgba(0, 180, 255, 0.22);
+body.kids-theme .stage-tile .tile-scrim {
+  background: linear-gradient(180deg, rgba(10, 28, 64, 0.04) 0%, rgba(10, 28, 64, 0.26) 46%, rgba(10, 28, 64, 0.92) 100%);
+}
+
+body.kids-theme .stage-tile .tile-overlay-text {
+  padding: 0.38rem 0.48rem;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+body.kids-theme .stage-tile .tile-title {
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+body.kids-theme .stage-tile .tile-sub {
+  display: none;
+}
+
+body.kids-theme .stage-tile .tile-bpm {
+  background: rgba(15, 37, 71, 0.86);
+  color: #fde047;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  font-size: 0.6rem;
+  padding: 0.08rem 0.38rem;
+  white-space: nowrap;
+}
+
+body.kids-theme .stage-tile .tile-meta-row {
+  background: #ffffff;
+  padding: 0.3rem 0.45rem;
+}
+
+body.kids-theme .stage-tile .diff-bar-seg {
+  inline-size: 8px;
+  block-size: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+body.kids-theme .stage-tile .diff-bar-seg.is-on { background: #0ea5e9; }
+body.kids-theme .stage-tile .diff-bar-seg.is-hard { background: #ff4d8d; }
+
+body.kids-theme .stage-tile .diff-text {
+  color: #143366;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.66rem;
+}
+
+body.kids-theme .stage-tile .tile-duration {
+  color: #475569;
+  font-weight: 800;
+  font-size: 0.68rem;
 }
 
 body.kids-theme .custom-stage-spotlight {
-  background: #f0f9ff;
-  border: 2px dashed #38bdf8;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2.5px solid #ffffff;
   border-radius: 16px;
+  margin-block-end: 0.45rem;
+  box-shadow: 0 6px 16px rgba(15, 40, 100, 0.16);
+}
+
+body.kids-theme .custom-bar-badge {
+  color: #143366;
+  font-weight: 800;
 }
 
 body.kids-theme .custom-url-input,
 body.kids-theme .side-code-input,
 body.kids-theme .room-code-input {
   background: #ffffff;
-  color: #142850;
-  border: 2px solid #7dd3fc;
+  color: #143366;
+  border: 2px solid #93c5fd;
   border-radius: 12px;
+  font-weight: 700;
 }
 
-body.kids-theme .sensor-monitor-frame {
-  border-radius: 18px;
-  border: 3px solid #7dd3fc;
-  background: #0f2547;
-  color: #ffffff;
+/* ---- RIGHT COLUMN: SONG PREVIEW + LED PIXEL-LAMP CHARACTERS + START CTA ---- */
+body.kids-theme .studio-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  min-inline-size: 0;
 }
 
-body.kids-theme .preview-placeholder {
-  color: #e0f2fe;
+body.kids-theme .studio-glass-card {
+  background: linear-gradient(180deg, rgba(230, 245, 255, 0.92) 0%, rgba(212, 236, 255, 0.9) 100%);
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  padding: 0.72rem;
+  box-shadow: 0 12px 26px rgba(15, 45, 110, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
-body.kids-theme .tel-head {
-  color: #142850;
-  font-weight: 800;
-}
-
-body.kids-theme .tel-track {
-  background: #e2e8f0;
-  border-radius: 999px;
-}
-
-body.kids-theme .toggle-inline,
-body.kids-theme .sensor-tip,
-body.kids-theme .side-mp-desc,
-body.kids-theme .demo-note {
-  color: #475569;
-}
-
-body.kids-theme .deck-multiplayer-block {
-  background: #f8f5ff;
-  border: 2px solid #ddd6fe;
-  border-radius: 18px;
-  padding: 0.85rem;
-}
-
-body.kids-theme .launch-option-toggle {
-  background: #fffbeb;
-  border: 2px solid #fde68a;
+body.kids-theme .studio-song-hero {
   border-radius: 16px;
-  color: #142850;
+  border: 3px solid #ffffff;
+  aspect-ratio: 16 / 8.6;
+  overflow: hidden;
+  background: #0f2547;
+  box-shadow: 0 6px 16px rgba(15, 40, 100, 0.18);
 }
 
-body.kids-theme .launch-opt-copy small {
-  color: #64748b;
+body.kids-theme .deck-hero-scrim {
+  background: linear-gradient(180deg, rgba(10, 28, 64, 0.04) 0%, rgba(10, 28, 64, 0.22) 48%, rgba(10, 28, 64, 0.9) 100%);
+}
+
+body.kids-theme .diff-pill {
+  background: linear-gradient(90deg, #ff5e3a, #ff2d78);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.7rem;
+}
+
+body.kids-theme .bpm-pill {
+  background: rgba(255, 255, 255, 0.95);
+  color: #143366;
+  border-radius: 999px;
+  font-weight: 800;
+  padding: 0.12rem 0.52rem;
+  font-size: 0.7rem;
+}
+
+body.kids-theme .bias-active-pill {
+  background: linear-gradient(180deg, #ffd43b, #ff9900);
+  color: #143366;
+  border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.7rem;
+}
+
+body.kids-theme .deck-song-title {
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+body.kids-theme .deck-song-stage {
+  color: #e0f2fe;
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+body.kids-theme .prep-cue-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+}
+
+body.kids-theme .prep-cue-tag {
+  background: #ffffff;
+  color: #143366;
+  border: 1.5px solid #bae6fd;
+  border-radius: 999px;
+  padding: 0.22rem 0.6rem;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 0.72rem;
+  box-shadow: 0 2px 0 rgba(20, 75, 145, 0.1);
+}
+
+/* ---- PILIH KARAKTER: 5 LED PIXEL-LAMP CARDS ---- */
+body.kids-theme .studio-char-title {
+  color: #143366;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+body.kids-theme .studio-char-card .studio-head-line {
+  background: rgba(20, 51, 102, 0.18);
+}
+
+body.kids-theme .studio-char-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+body.kids-theme .studio-char-grid .bias-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.28rem;
+  padding: 0.36rem 0.2rem 0.44rem;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2.5px solid rgba(186, 230, 253, 0.95);
+  color: #143366;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(20, 75, 145, 0.12);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+body.kids-theme .studio-char-grid .bias-chip:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+body.kids-theme .studio-char-grid .bias-chip[aria-checked="true"] {
+  background: linear-gradient(180deg, #fff9db 0%, #ffe066 100%);
+  border-color: #ff9900;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(217, 119, 6, 0.28);
+}
+
+body.kids-theme .studio-char-grid .bias-chip[aria-checked="true"]::after {
+  content: "SIAP!";
+  position: absolute;
+  inset-block-start: -9px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+body.kids-theme .bias-lamp-wrap {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+}
+
+body.kids-theme .pixel-lamp-svg {
+  inline-size: 100%;
+  max-inline-size: 58px;
+  block-size: auto;
+  border-radius: 10px;
+  filter: drop-shadow(0 0 6px var(--lamp-glow, #38bdf8));
+}
+
+body.kids-theme .bias-label-txt {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.62rem;
+  line-height: 1.05;
+  text-align: center;
+  color: #143366;
+}
+
+/* ---- RIGHT BOTTOM CTA STACK ---- */
+body.kids-theme .studio-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+body.kids-theme .studio-room-bar {
+  background: rgba(255, 255, 255, 0.24);
+  border: 2px solid rgba(255, 255, 255, 0.58);
+  border-radius: 18px;
+  padding: 0.45rem 0.6rem;
+}
+
+body.kids-theme .studio-room-idle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+body.kids-theme .side-join-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+body.kids-theme .side-code-input {
+  inline-size: 72px;
+  min-block-size: 32px;
+  padding-inline: 0.45rem;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+body.kids-theme .studio-foot-options {
+  display: flex;
+  justify-content: center;
+}
+
+body.kids-theme .studio-fs-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ffffff;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 0.74rem;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(15, 40, 100, 0.4);
 }
 
 body.kids-theme .site-footer {
-  background: rgba(255, 255, 255, 0.78);
-  color: #475569;
-  border-top: 2px solid rgba(0, 180, 255, 0.2);
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 800;
+  font-size: 0.68rem;
+  text-shadow: 0 1px 3px rgba(15, 40, 100, 0.35);
+  padding: 0.15rem 0 0;
 }
 
-/* Stop-motion Kids Intro Overlay */
+/* ---- STOP-MOTION INTRO & IN-GAME ARENA ---- */
 body.kids-theme .stopmotion-overlay.kids-intro {
-  background: radial-gradient(circle at 50% 42%, #0e3b7a 0%, #0b1d45 100%);
+  background: radial-gradient(circle at 50% 42%, #1d64c2 0%, #0e2a5c 100%);
   color: #ffffff;
 }
 
-/* In-Game Video Arena keeps crisp dark backing so video pops cleanly */
 body.kids-theme .concert-shell {
   background: #0b1d45;
   color: #ffffff;
@@ -5274,46 +5950,48 @@ body.kids-theme .cue-hud-boxless[data-type="dance"] .cue-beat-fill {
   background: linear-gradient(90deg, #22c55e, #ffb800);
 }
 
-/* Friendly Kids Modals */
+/* ---- FRIENDLY KIDS MODALS ---- */
 body.kids-theme .pro-dialog {
   background: #ffffff;
-  color: #142850;
-  border: 3px solid #38bdf8;
-  border-radius: 24px;
+  color: #143366;
+  border: 4px solid #7dd3fc;
+  border-radius: 26px;
 }
 
 body.kids-theme .pro-dialog.result-dialog {
-  background: linear-gradient(160deg, #0e2a5c 0%, #173b7a 55%, #1d2859 100%);
+  background: linear-gradient(160deg, #0e2a5c 0%, #17448f 55%, #1d2859 100%);
   color: #ffffff;
   border-color: #ffb800;
 }
 
 body.kids-theme .pro-dialog-title {
   color: inherit;
+  font-family: "Fredoka", sans-serif;
+  font-style: normal;
 }
 
 body.kids-theme .glossary-card,
 body.kids-theme .room-option-card {
   background: #f0f9ff;
   border: 2px solid #bae6fd;
-  border-radius: 16px;
-  color: #142850;
+  border-radius: 18px;
+  color: #143366;
 }
 
 body.kids-theme .glossary-card strong,
 body.kids-theme .room-opt-title {
-  color: #0369a1;
+  color: #0284c7;
 }
 
 body.kids-theme .glossary-card span,
 body.kids-theme .room-opt-desc,
 body.kids-theme .guide-steps {
-  color: #334155;
+  color: #365780;
 }
 
 body.kids-theme .icon-close-btn {
-  background: #f1f5f9;
-  color: #142850;
-  border-color: #cbd5e1;
-  border-radius: 12px;
+  background: #f0f9ff;
+  color: #143366;
+  border: 2px solid #bae6fd;
+  border-radius: 50%;
 }
