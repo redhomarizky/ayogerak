@@ -367,6 +367,7 @@ const room = new ConcertRoomManager({
 
 /* ===================== INITIALIZATION ===================== */
 function init() {
+  sensors.setSelectedCharacter(state.selectedBias.id);
   renderBiasPicker();
   renderSongCards();
   selectSong(state.selectedSong, false);
@@ -810,6 +811,101 @@ function setPictogram(type) {
 }
 
 /* ===================== BIAS & 16:9 STAGE CARDS ===================== */
+function buildPixelLampSvg(grid, palette, glowColor) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const step = 6;
+  const pad = 4;
+  const w = cols * step + pad * 2;
+  const h = rows * step + pad * 2;
+  let dots = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      const cx = pad + c * step + step * 0.5;
+      const cy = pad + r * step + step * 0.5;
+      if (ch === '.') {
+        dots += `<circle cx="${cx}" cy="${cy}" r="1.45" fill="rgba(255,255,255,0.08)"/>`;
+      } else {
+        const fill = palette[ch] || '#38BDF8';
+        dots += `<circle cx="${cx}" cy="${cy}" r="2.45" fill="${fill}"/>`;
+        dots += `<circle cx="${cx - 0.6}" cy="${cy - 0.6}" r="0.75" fill="#FFFFFF" opacity="0.65"/>`;
+      }
+    }
+  }
+  return `<svg class="pixel-lamp-svg" viewBox="0 0 ${w} ${h}" width="54" height="54" aria-hidden="true" style="--lamp-glow:${glowColor}">
+    <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="10" fill="#0B1733" stroke="${glowColor}" stroke-width="1.6"/>
+    ${dots}
+  </svg>`;
+}
+
+const ROBOT_PIXEL_SVGS = {
+  // Billy: Blue-white hovering robot, yellow visor, cyan eyes & antenna
+  billy: buildPixelLampSvg([
+    '....C....',
+    '....W....',
+    '..YYYYY..',
+    '.WWWWWWW.',
+    '.WCDWDCW.',
+    '.WWCCCWW.',
+    '..BBBBB..',
+    '.BWBYBWB.',
+    '...BBB...'
+  ], { C: '#2CE8FF', W: '#FFFFFF', Y: '#FFD43B', D: '#0E1B38', B: '#00B4FF' }, '#00B4FF'),
+
+  // Si Per: Lime-green robot with spring antenna & coiled spring leg
+  siper: buildPixelLampSvg([
+    '...G.G...',
+    '....G....',
+    '..GGGGG..',
+    '.GWGWGWG.',
+    '.GGGGGGG.',
+    '..GWWWG..',
+    '...GGG...',
+    '..G...G..',
+    '...GGG...'
+  ], { G: '#4ADE80', W: '#FFFFFF' }, '#22C55E'),
+
+  // Roda Ungu: Purple square-headed robot with headphones + glowing unicycle wheel
+  roda: buildPixelLampSvg([
+    '..PPPPP..',
+    '.PWWWWWP.',
+    '.PWCVCPW.',
+    '.PWWWWWP.',
+    '..PPPPP..',
+    '...PPP...',
+    '..PPCPP..',
+    '..P...P..',
+    '...CCC...'
+  ], { P: '#C084FC', W: '#FFFFFF', C: '#38BDF8', V: '#1E1B4B' }, '#A855F7'),
+
+  // Anjing Pink: Pink puppy-eared robot with cute snout & two feet
+  anjing: buildPixelLampSvg([
+    '.PP...PP.',
+    'PPPWWwPPP',
+    'PPWKKKWPP',
+    '.PWWKWWP.',
+    '..PPPPP..',
+    '..PWWWP..',
+    '..PPPPP..',
+    '..PP.PP..',
+    '..WW.WW..'
+  ], { P: '#FF6B9D', W: '#FFFFFF', w: '#FFE4EE', K: '#0F172A' }, '#FF4D8D'),
+
+  // Tim BillBot: 4-color glowing pixel star emblem
+  tim: buildPixelLampSvg([
+    '....Y....',
+    '...YYY...',
+    '.CCYYYPP.',
+    'CCCYYYPPP',
+    '..YYYYY..',
+    '..GGYBB..',
+    '.GGG.BBB.',
+    '.GG...BB.',
+    '.........'
+  ], { Y: '#FFD43B', C: '#2CE8FF', P: '#FF6B9D', G: '#4ADE80', B: '#A855F7' }, '#FFB800')
+};
+
 function renderBiasPicker() {
   dom.biasPicker.innerHTML = '';
   ARMY_BIASES.forEach((bias) => {
@@ -819,10 +915,12 @@ function renderBiasPicker() {
     btn.setAttribute('role', 'radio');
     btn.setAttribute('aria-checked', String(state.selectedBias.id === bias.id));
     btn.dataset.biasId = bias.id;
-    btn.textContent = bias.label;
+    const svg = ROBOT_PIXEL_SVGS[bias.id] || ROBOT_PIXEL_SVGS.billy;
+    btn.innerHTML = `<span class="bias-lamp-wrap">${svg}</span><span class="bias-label-txt">${bias.label}</span>`;
 
     btn.addEventListener('click', () => {
       state.selectedBias = bias;
+      sensors.setSelectedCharacter(bias.id);
       dom.selectedBiasPill.textContent = bias.label;
       dom.biasPicker.querySelectorAll('.bias-chip').forEach((chip) => {
         chip.setAttribute('aria-checked', String(chip.dataset.biasId === bias.id));
@@ -884,12 +982,16 @@ function renderSongCards() {
 
 function selectSong(song, animateHero = true, fromSync = false) {
   state.selectedSong = song;
-  // Use higher-res hqdefault for the large Hero Preview with fallback to mqdefault
+  // Use crisp HD maxresdefault for the large Hero Preview with graceful hqdefault -> mqdefault fallback
   dom.deckThumb.onerror = () => {
-    dom.deckThumb.onerror = null;
-    dom.deckThumb.src = getYouTubeThumbUrl(song.videoId);
+    if (dom.deckThumb.src.includes('maxresdefault')) {
+      dom.deckThumb.src = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+    } else {
+      dom.deckThumb.onerror = null;
+      dom.deckThumb.src = getYouTubeThumbUrl(song.videoId);
+    }
   };
-  dom.deckThumb.src = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+  dom.deckThumb.src = `https://i.ytimg.com/vi/${song.videoId}/maxresdefault.jpg`;
   dom.deckDiffTag.textContent = song.diffLabel || 'CUSTOM';
   dom.deckBpmTag.textContent = song.bpm ? `${song.bpm} BPM` : 'LIVE';
   dom.selectedSongTitle.textContent = song.title;
