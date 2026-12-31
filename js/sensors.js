@@ -27,6 +27,7 @@ export class ConcertSensorEngine {
     this.hasMic = false;
     this.privacyMode = false;
     this.activeCueType = 'free';
+    this.selectedCharId = 'billy';
 
     this.procCanvas = document.createElement('canvas');
     this.procCanvas.width = ANALYSIS_W;
@@ -64,6 +65,10 @@ export class ConcertSensorEngine {
 
   setActiveCueType(cueType) {
     this.activeCueType = cueType || 'free';
+  }
+
+  setSelectedCharacter(charId) {
+    this.selectedCharId = charId || 'billy';
   }
 
   async enableDevices(videoElement) {
@@ -384,6 +389,7 @@ export class ConcertSensorEngine {
       }
 
       this._drawZoneTelemetry(ctx, w, h);
+      this._drawPixelLampCompanion(ctx, w, h, now, false);
     } else if (this.hasCamera) {
       if (this.privacyMode) {
         ctx.fillStyle = '#0F2547';
@@ -391,7 +397,98 @@ export class ConcertSensorEngine {
         this._drawKidsRainbowSilhouette(ctx, w, h);
       }
       this._drawZoneTelemetry(ctx, w, h);
+      this._drawPixelLampCompanion(ctx, w, h, now, true);
     }
+  }
+
+  /**
+   * Live LED Pixel-Lamp Character Companion drawn right inside the camera feed!
+   * Bounces, sways, jumps, and freezes in real time with the child's movements.
+   */
+  _drawPixelLampCompanion(ctx, w, h, now, isLobby) {
+    const CHAR_GRIDS = {
+      billy: {
+        glow: '#00B4FF',
+        pal: { C: '#2CE8FF', W: '#FFFFFF', Y: '#FFD43B', D: '#0E1B38', B: '#00B4FF' },
+        grid: ['....C....','....W....','..YYYYY..','.WWWWWWW.','.WCDWDCW.','.WWCCCWW.','..BBBBB..','.BWBYBWB.','...BBB...']
+      },
+      siper: {
+        glow: '#22C55E',
+        pal: { G: '#4ADE80', W: '#FFFFFF' },
+        grid: ['...G.G...','....G....','..GGGGG..','.GWGWGWG.','.GGGGGGG.','..GWWWG..','...GGG...','..G...G..','...GGG...']
+      },
+      roda: {
+        glow: '#A855F7',
+        pal: { P: '#C084FC', W: '#FFFFFF', C: '#38BDF8', V: '#1E1B4B' },
+        grid: ['..PPPPP..','.PWWWWWP.','.PWCVCPW.','.PWWWWWP.','..PPPPP..','...PPP...','..PPCPP..','..P...P..','...CCC...']
+      },
+      anjing: {
+        glow: '#FF4D8D',
+        pal: { P: '#FF6B9D', W: '#FFFFFF', w: '#FFE4EE', K: '#0F172A' },
+        grid: ['.PP...PP.','PPPWWwPPP','PPWKKKWPP','.PWWKWWP.','..PPPPP..','..PWWWP..','..PPPPP..','..PP.PP..','..WW.WW..']
+      },
+      tim: {
+        glow: '#FFB800',
+        pal: { Y: '#FFD43B', C: '#2CE8FF', P: '#FF6B9D', G: '#4ADE80', B: '#A855F7' },
+        grid: ['....Y....','...YYY...','.CCYYYPP.','CCCYYYPPP','..YYYYY..','..GGYBB..','.GGG.BBB.','.GG...BB.','.........']
+      }
+    };
+
+    const spec = CHAR_GRIDS[this.selectedCharId] || CHAR_GRIDS.billy;
+    const t = now * 0.006;
+    const motion = this.metrics.motionEnergy / 100;
+    const isFreeze = this.activeCueType === 'freeze' && this.metrics.isFrozen;
+
+    const size = isLobby ? Math.min(w, h) * 0.34 : Math.min(w, h) * 0.38;
+    const bounce = isFreeze ? 0 : Math.sin(t * (1.4 + motion * 2.6)) * (2.5 + motion * 8) - (this.metrics.topZoneEnergy / 100) * 14;
+    const sway = isFreeze ? 0 : Math.sin(t * 1.2) * (1.5 + (this.metrics.waveScore / 100) * 9);
+
+    const bx = w - size - (isLobby ? 12 : 8) + sway;
+    const by = h - size - (isLobby ? 12 : 10) + bounce;
+
+    ctx.save();
+    // Glowing LED board backing
+    ctx.shadowColor = isFreeze ? '#38BDF8' : spec.glow;
+    ctx.shadowBlur = 12 + (this.metrics.vocalLevel / 100) * 10;
+    ctx.fillStyle = 'rgba(11, 23, 51, 0.86)';
+    ctx.strokeStyle = isFreeze ? '#7DD3FC' : spec.glow;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, size, size, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Draw glowing pixel bulbs
+    const rows = spec.grid.length;
+    const cols = spec.grid[0].length;
+    const pad = size * 0.1;
+    const step = (size - pad * 2) / cols;
+    const rad = step * 0.41;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = spec.grid[r][c];
+        const cx = bx + pad + c * step + step * 0.5;
+        const cy = by + pad + r * step + step * 0.5;
+        if (ch === '.') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = spec.pal[ch] || spec.glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.beginPath();
+          ctx.arc(cx - rad * 0.25, cy - rad * 0.25, rad * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
   }
 
   /**
